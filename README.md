@@ -93,3 +93,18 @@ Na sdn_controller:
 ```bash
 ryu-manager newHopeDiscoveryController.py
 ```
+- zbog filtriranja po izvorišnoj IP adresi (dozvoljene adrese su 10.0.0.1 i 10.0.0.2), sada bi komunikacija između pc1 i pc2 trebala raditi, a između pc1 i pc3, te pc2 i pc3 ne
+
+### SDN manager API
+- Potrebno imati dotnet 9 SDK
+- u folderu SdnAuthServer pokrenuti
+```
+dotnet restore
+dotnet build
+dotnet run --urls "http://0.0.0.0:5194" --project SdnAuthServer.API/
+```
+- Opcionalno pokrenuti UI klijent u folderu SdnAuthClient
+```
+npm install
+npm run dev
+```
