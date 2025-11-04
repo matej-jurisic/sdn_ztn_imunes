@@ -16,14 +16,14 @@ namespace SdnAuthServer.Domain.Services
             return Result.Success();
         }
 
-        public async Task<Result<ActionDto>> CheckPolicy(string fromIP, string toIP)
+        public async Task<Result<ActionDto>> CheckPolicy(string fromIp, string toIp)
         {
             var deviceFrom = await context.Devices
                 .Include(x => x.User)
-                .FirstOrDefaultAsync(x => x.IP == fromIP);
+                .FirstOrDefaultAsync(x => x.IP == fromIp);
             var deviceTo = await context.Devices
                 .Include(x => x.DeviceResources)
-                .FirstOrDefaultAsync(x => x.IP == toIP);
+                .FirstOrDefaultAsync(x => x.IP == toIp);
 
             if (deviceFrom?.UserId == null || deviceTo == null) return Result.Success(Actions.Deny);
 
@@ -34,6 +34,18 @@ namespace SdnAuthServer.Domain.Services
             if (policy == null) return Result.Success(Actions.Deny);
 
             return Result.Success(new ActionDto(policy.Action));
+        }
+
+        public async Task<Result> UpdatePolicy(int id, UpdatePolicyDto request)
+        {
+            var policy = await context.Policies.FindAsync(id);
+            if (policy == null) return Result.Failure(ResultStatus.NotFound);
+            
+            policy.Action = request.Action;
+            policy.Priority = request.Priority;
+            
+            await context.SaveChangesAsync();   
+            return Result.Success();
         }
 
         public async Task<Result<List<PolicyDto>>> GetPolicyList()

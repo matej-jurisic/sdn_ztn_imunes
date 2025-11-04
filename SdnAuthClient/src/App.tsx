@@ -29,7 +29,7 @@ import type { Resource, ResourceType } from "./types/Resource";
 import type { DataResult, Result } from "./types/Result";
 import type { User } from "./types/User";
 
-const API_BASE = "http://localhost:5194/api";
+export const API_BASE = "http://localhost:5194/api";
 
 const resourceTypeLabels: Record<ResourceType, string> = {
     Host: "Host",
@@ -320,6 +320,7 @@ function App() {
 
                 <Tabs.Panel value="policies" pt="md">
                     <Policies
+                        refreshPolicies={loadPolicies}
                         policies={policies}
                         resourceTypeLabels={resourceTypeLabels}
                         setPolicyModalOpen={setPolicyModalOpen}

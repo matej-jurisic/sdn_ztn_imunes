@@ -7,6 +7,7 @@ namespace SdnAuthServer.Domain.Interfaces
     {
         Task<Result<List<PolicyDto>>> GetPolicyList();
         Task<Result> CreatePolicy(CreatePolicyDto request);
-        Task<Result<ActionDto>> CheckPolicy(string fromIP, string toIP);
+        Task<Result<ActionDto>> CheckPolicy(string fromIp, string toIp);
+        Task<Result> UpdatePolicy(int id, UpdatePolicyDto request);
     }
 }

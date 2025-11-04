@@ -1,20 +1,53 @@
-import { Badge, Button, Card, Group, Stack, Text, Title } from "@mantine/core";
+import { Badge, Button, Card, Group, Modal, NumberInput, Select, Stack, Text, Title } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import type { Policy } from "../types/Policy";
 import type { ResourceType } from "../types/Resource";
+import { API_BASE } from "../App";
+import type { Result } from "../types/Result";
 
 interface Props {
     setPolicyModalOpen: Dispatch<SetStateAction<boolean>>;
     policies: Policy[];
     resourceTypeLabels: Record<ResourceType, string>;
+    refreshPolicies: () => void;
+}
+
+interface UpdatePolicy {
+    action?: string;
+    priority?: number;
 }
 
 export default function Policies({
     setPolicyModalOpen,
     policies,
     resourceTypeLabels,
+    refreshPolicies
 }: Props) {
+    const [selectedPolicy, setSelectedPolicy] = useState<Policy>();
+
+    const updatePolicy = async () => {
+        try {
+            if (!selectedPolicy) return;
+            const request: UpdatePolicy = {
+                action: selectedPolicy.action,
+                priority: selectedPolicy.priority
+            }
+            const response = await fetch(`${API_BASE}/policies/${selectedPolicy.id}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(request),
+            });
+            const result: Result = await response.json();
+            if (result.isSuccess) {
+                setSelectedPolicy(undefined);
+                refreshPolicies();
+            }
+        } catch (error) {
+            console.error("Error creating device:", error);
+        }
+    }
+
     return (
         <>
             <Group justify="space-between" mb="md">
@@ -29,7 +62,7 @@ export default function Policies({
 
             <Stack gap="md">
                 {policies.map((policy) => (
-                    <Card key={policy.id} shadow="sm" padding="md" withBorder>
+                    <Card onClick={() => setSelectedPolicy(policy)} key={policy.id} shadow="sm" padding="md" withBorder>
                         <Group justify="space-between" mb="xs">
                             <Text fw={500}>Policy #{policy.id}</Text>
                             <Badge
@@ -66,6 +99,43 @@ export default function Policies({
                     </Card>
                 ))}
             </Stack>
+            {/* Update Policy Modal*/}
+            {selectedPolicy && (
+
+                <Modal
+                    opened={selectedPolicy !== undefined}
+                    onClose={() => setSelectedPolicy(undefined)}
+                    title="Update Policy"
+                >
+                    <Stack>
+                        <Select
+                            label="Action"
+                            data={[
+                                { value: "allow", label: "Allow" },
+                                { value: "deny", label: "Deny" },
+                            ]}
+                            value={selectedPolicy.action}
+                            onChange={(val) =>
+                                setSelectedPolicy({
+                                    ...selectedPolicy,
+                                    action: val || "allow",
+                                })
+                            }
+                        />
+                        <NumberInput
+                            label="Priority"
+                            value={selectedPolicy.priority}
+                            onChange={(val) =>
+                                setSelectedPolicy({
+                                    ...selectedPolicy,
+                                    priority: val as number,
+                                })
+                            }
+                        />
+                        <Button onClick={updatePolicy}>Create Policy</Button>
+                    </Stack>
+                </Modal>
+            )}
         </>
     );
 }
