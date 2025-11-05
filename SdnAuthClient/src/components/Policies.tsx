@@ -132,7 +132,7 @@ export default function Policies({
                                 })
                             }
                         />
-                        <Button onClick={updatePolicy}>Create Policy</Button>
+                        <Button onClick={updatePolicy}>Update Policy</Button>
                     </Stack>
                 </Modal>
             )}
