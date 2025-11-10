@@ -3,38 +3,91 @@
 ## Upute za pokretanje
 
 - dohvatiti simple_sdn.imn IMUNES topologiju
-- dohvatiti switch.sh, controller.sh i simple_controller.py iz scripts foldera
-- pokrenuti server koji će posluživati te 3 datoteke kako bi ih računala unutar IMUNES simulacije mogla dohvatiti (npr. python3 -m http.server 8000)
-- otvoriti simple_sdn.imn u IMUNES-u i pokrenuti eksperiment
-- na pc1, pc2 i pc3:
+- dohvatiti switch.sh i simple_controller.py iz scripts foldera
+
+Najprije je potrebno kreirati docker image s potrebnom verzijom Pythona i paketima.
+
+Pokrenuti Docker container:
+
 ```bash
-	ip addr flush eth0
-	ip addr add 10.0.0.x/24 dev eth0
+vroot="imunes/template"
+ULIMITS="--ulimit nofile=10240:10240 --ulimit nproc=65356:65536"
+did=`docker run --detach --tty --net='bridge' $ULIMITS $vroot`
+docker exec -it $did sh
 ```
-  gdje x odgovara rednom broju računala
-- na pc4 i pc5:
+
+Zatim unutar containera instalirati potrebne pakete i Python:
+
 ```bash
-	echo "nameserver 8.8.8.8" > /etc/resolv.conf
-	apt-get update
-	apt-get install wget
+apt update
+apt upgrade
+apt-get install libssl-dev libffi-dev zlib1g-dev build-essential wget openvswitch-switch openvswitch-common
+
+wget https://www.python.org/ftp/python/3.9.18/Python-3.9.18.tgz
+tar -xf Python-3.9.18.tgz
+cd Python-3.9.18
+./configure --enable-optimizations --with-ensurepip=install
+make -j$(nproc)
+make altinstall
+
+cd ..
+rm /Python-3.9.18.tgz
+rm -fr Python-3.9.18
+
+pip3.9 install "ryu==4.34" "eventlet==0.30.2" "greenlet==2.0.2" "setuptools==57.5.0"
+
+exit
 ```
-- na pc4:
+
+Zatim pronaći container ID pomoću:
+
 ```bash
-	wget http://10.0.3.21:8000/switch.sh
-	chmod +x switch.sh
-	./switch.sh	# switch.sh će preuzeti potrebne pakete, pokrenuti virtualni switch te mu dodijeliti sučelja na koja su spojeni pc1, pc2 i pc3
+docker ps -a
 ```
-- na pc5:
+
+Dodati switch.sh skriptu za pokretanje Open vSwitcha u container:
+
 ```bash
-	wget http://10.0.4.21:8000/controller.sh
-	wget http://10.0.4.21:8000/simple_controller.py
-	chmod +x controller.sh
-	./controller.sh		# controller.sh će preuzeti potrebnu verziju pythona (3.9.18)
-	python3.9 -m venv ryu-env
-	source ryu-env/bin/activate
-	pip install "ryu==4.34" "eventlet==0.30.2" "greenlet==2.0.2" "setuptools==57.5.0"
-	ryu-manager simple_controller.py
+docker cp path/to/switch.sh container_id:/
 ```
+
+Dodati simple_controller.py u container:
+
+```bash
+docker cp path/to/simple_controller.py container_id:/
+```
+
+Alternativna dodavanju datoteka direktno u container je korištenje hcp naredbe.
+
+Spremiti novi Docker image:
+
+```bash
+docker commit container_id imunes/template:sdn
+```
+
+Pokrenuti simple_sdn.imn:
+
+```bash
+imunes simple_sdn.imn
+```
+
+Pokrenuti eksperiment.
+
+Na sdn_switch:
+
+```bash
+chmod +x switch.sh
+./switch.sh
+```
+
+Na sdn_controller:
+
+```bash
+python3.9 -m venv ryu-env
+source ryu-env/bin/activate
+ryu-manager simple_controller.py
+```
+
 - zbog filtriranja po izvorišnoj IP adresi (dozvoljene adrese su 10.0.0.1 i 10.0.0.2), sada bi komunikacija između pc1 i pc2 trebala raditi, a između pc1 i pc3, te pc2 i pc3 ne
 
 	
