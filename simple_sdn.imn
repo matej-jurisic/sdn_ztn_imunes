@@ -1,13 +1,8 @@
 {
-    "options"  : {
-        "version" : "1"
+    "options" : {
+        "version" : "2"
     },
-    "canvases" : {
-        "c0" : {
-            "name" : "Canvas0"
-        }
-    },
-    "nodes"    : {
+    "nodes"   : {
         "n0" : {
             "type"                : "pc",
             "name"                : "pc1",
@@ -23,14 +18,11 @@
                     "type"       : "phys",
                     "name"       : "eth0",
                     "link"       : "l0",
-                    "ipv4_addrs" : ["10.0.0.20/24"],
+                    "ipv4_addrs" : ["10.0.0.1/24"],
                     "ipv6_addrs" : ["fc00::20/64"],
                     "mac"        : "42:00:aa:00:00:00"
                 }
             },
-            "canvas"              : "c0",
-            "iconcoords"          : "96 528",
-            "labelcoords"         : "96 559",
             "custom_enabled"      : "true",
             "custom_configs"      : {
                 "NODE_CONFIG" : {
@@ -39,8 +31,7 @@
                         "custom_config"  : "ip addr add 10.0.0.1/24 dev eth0"
                     }
                 }
-            },
-            "custom_selected"     : "NODE_CONFIG pc1_conf"
+            }
         },
         "n1" : {
             "type"                : "pc",
@@ -57,14 +48,11 @@
                     "type"       : "phys",
                     "name"       : "eth0",
                     "link"       : "l1",
-                    "ipv4_addrs" : ["10.0.1.21/24"],
+                    "ipv4_addrs" : ["10.0.0.2/24"],
                     "ipv6_addrs" : ["fc00:1::21/64"],
                     "mac"        : "42:00:aa:00:00:03"
                 }
             },
-            "canvas"              : "c0",
-            "iconcoords"          : "336 528",
-            "labelcoords"         : "336 559",
             "custom_configs"      : {
                 "NODE_CONFIG" : {
                     "pc2_conf" : {
@@ -73,12 +61,11 @@
                     }
                 }
             },
-            "custom_selected"     : "NODE_CONFIG pc2_conf",
             "custom_enabled"      : "true"
         },
         "n2" : {
             "type"                : "pc",
-            "name"                : "pc4",
+            "name"                : "sdn_switch",
             "auto_default_routes" : "enabled",
             "ifaces"              : {
                 "ifc0" : {
@@ -88,20 +75,16 @@
                     "ipv6_addrs" : ["::1/128"]
                 },
                 "ifc1" : {
-                    "type"       : "phys",
-                    "name"       : "eth0",
-                    "link"       : "l0",
-                    "ipv4_addrs" : ["10.0.0.21/24"],
-                    "ipv6_addrs" : ["fc00::21/64"],
-                    "mac"        : "42:00:aa:00:00:01"
+                    "type" : "phys",
+                    "name" : "eth0",
+                    "link" : "l0",
+                    "mac"  : "42:00:aa:00:00:01"
                 },
                 "ifc2" : {
-                    "type"       : "phys",
-                    "name"       : "eth1",
-                    "link"       : "l1",
-                    "ipv4_addrs" : ["10.0.1.20/24"],
-                    "ipv6_addrs" : ["fc00:1::20/64"],
-                    "mac"        : "42:00:aa:00:00:02"
+                    "type" : "phys",
+                    "name" : "eth1",
+                    "link" : "l1",
+                    "mac"  : "42:00:aa:00:00:02"
                 },
                 "ifc3" : {
                     "type"       : "phys",
@@ -111,26 +94,13 @@
                     "ipv6_addrs" : ["fc00:2::20/64"],
                     "mac"        : "42:00:aa:00:00:04"
                 },
-                "ifc4" : {
-                    "type"       : "phys",
-                    "name"       : "eth3",
-                    "link"       : "l3",
-                    "ipv4_addrs" : ["10.0.3.20/24"],
-                    "ipv6_addrs" : ["fc00:3::20/64"],
-                    "mac"        : "42:00:aa:00:00:06"
-                },
                 "ifc5" : {
-                    "type"       : "phys",
-                    "name"       : "eth4",
-                    "link"       : "l5",
-                    "ipv4_addrs" : ["10.0.5.20/24"],
-                    "ipv6_addrs" : ["fc00:5::20/64"],
-                    "mac"        : "42:00:aa:00:00:08"
+                    "type" : "phys",
+                    "name" : "eth4",
+                    "link" : "l5",
+                    "mac"  : "42:00:aa:00:00:08"
                 }
             },
-            "canvas"              : "c0",
-            "iconcoords"          : "336 264",
-            "labelcoords"         : "336 295",
             "custom_configs"      : {
                 "NODE_CONFIG" : {
                     "openvswitch_conf" : {
@@ -139,11 +109,12 @@
                     }
                 }
             },
-            "custom_enabled"      : "true"
+            "custom_enabled"      : "true",
+            "custom_image"        : "imunes/template:sdn"
         },
         "n3" : {
             "type"                : "pc",
-            "name"                : "pc5",
+            "name"                : "sdn_controller",
             "auto_default_routes" : "enabled",
             "ifaces"              : {
                 "ifc0" : {
@@ -159,19 +130,8 @@
                     "ipv4_addrs" : ["10.0.2.21/24"],
                     "ipv6_addrs" : ["fc00:2::21/64"],
                     "mac"        : "42:00:aa:00:00:05"
-                },
-                "ifc2" : {
-                    "type"       : "phys",
-                    "name"       : "eth1",
-                    "link"       : "l4",
-                    "ipv4_addrs" : ["10.0.4.20/24"],
-                    "ipv6_addrs" : ["fc00:4::20/64"],
-                    "mac"        : "42:00:aa:00:00:07"
                 }
             },
-            "canvas"              : "c0",
-            "iconcoords"          : "336 48",
-            "labelcoords"         : "336 79",
             "custom_configs"      : {
                 "NODE_CONFIG" : {
                     "ryu_conf" : {
@@ -180,41 +140,8 @@
                     }
                 }
             },
-            "custom_enabled"      : "true"
-        },
-        "n4" : {
-            "type"        : "extnat",
-            "name"        : "enp0s3",
-            "canvas"      : "c0",
-            "iconcoords"  : "72 264",
-            "labelcoords" : "72 301",
-            "ifaces"      : {
-                "ifc0" : {
-                    "type"       : "phys",
-                    "name"       : "ext0",
-                    "link"       : "l3",
-                    "ipv4_addrs" : ["10.0.3.21/24"],
-                    "ipv6_addrs" : ["fc00:3::21/64"],
-                    "mac"        : "42:00:aa:f7:93:00"
-                }
-            }
-        },
-        "n5" : {
-            "type"        : "extnat",
-            "name"        : "enp0s3",
-            "canvas"      : "c0",
-            "iconcoords"  : "672 48",
-            "labelcoords" : "672 85",
-            "ifaces"      : {
-                "ifc0" : {
-                    "type"       : "phys",
-                    "name"       : "ext0",
-                    "link"       : "l4",
-                    "ipv4_addrs" : ["10.0.4.21/24"],
-                    "ipv6_addrs" : ["fc00:4::21/64"],
-                    "mac"        : "42:00:aa:5e:e2:00"
-                }
-            }
+            "custom_enabled"      : "true",
+            "custom_image"        : "imunes/template:sdn"
         },
         "n6" : {
             "type"                : "pc",
@@ -231,14 +158,11 @@
                     "type"       : "phys",
                     "name"       : "eth0",
                     "link"       : "l5",
-                    "ipv4_addrs" : ["10.0.5.21/24"],
+                    "ipv4_addrs" : ["10.0.0.3/24"],
                     "ipv6_addrs" : ["fc00:5::21/64"],
                     "mac"        : "42:00:aa:00:00:09"
                 }
             },
-            "canvas"              : "c0",
-            "iconcoords"          : "672 480",
-            "labelcoords"         : "672 511",
             "custom_configs"      : {
                 "NODE_CONFIG" : {
                     "pc3_conf" : {
@@ -247,11 +171,10 @@
                     }
                 }
             },
-            "custom_selected"     : "NODE_CONFIG pc3_conf",
             "custom_enabled"      : "true"
         }
     },
-    "links"    : {
+    "links"   : {
         "l0" : {
             "peers"        : "n0 n2",
             "peers_ifaces" : "ifc1 ifc1"
@@ -264,17 +187,62 @@
             "peers"        : "n2 n3",
             "peers_ifaces" : "ifc3 ifc1"
         },
-        "l3" : {
-            "peers"        : "n2 n4",
-            "peers_ifaces" : "ifc4 ifc0"
-        },
-        "l4" : {
-            "peers"        : "n3 n5",
-            "peers_ifaces" : "ifc2 ifc0"
-        },
         "l5" : {
             "peers"        : "n2 n6",
             "peers_ifaces" : "ifc5 ifc1"
+        }
+    },
+    "gui"     : {
+        "canvases" : {
+            "c0" : {
+                "name" : "Canvas0"
+            }
+        },
+        "links"    : {
+            "l0" : {
+                "peers" : "n0 n2"
+            },
+            "l1" : {
+                "peers" : "n2 n1"
+            },
+            "l2" : {
+                "peers" : "n2 n3"
+            },
+            "l5" : {
+                "peers" : "n2 n6"
+            }
+        },
+        "nodes"    : {
+            "n0" : {
+                "label"       : "pc1",
+                "canvas"      : "c0",
+                "iconcoords"  : "96 504",
+                "labelcoords" : "96 535"
+            },
+            "n1" : {
+                "label"       : "pc2",
+                "canvas"      : "c0",
+                "iconcoords"  : "336 528",
+                "labelcoords" : "336 559"
+            },
+            "n2" : {
+                "label"       : "sdn_switch",
+                "canvas"      : "c0",
+                "iconcoords"  : "336 264",
+                "labelcoords" : "336 295"
+            },
+            "n3" : {
+                "label"       : "sdn_controller",
+                "canvas"      : "c0",
+                "iconcoords"  : "336 48",
+                "labelcoords" : "336 79"
+            },
+            "n6" : {
+                "label"       : "pc3",
+                "canvas"      : "c0",
+                "iconcoords"  : "528 504",
+                "labelcoords" : "528 535"
+            }
         }
     }
 }
