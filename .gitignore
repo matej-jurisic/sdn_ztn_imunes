@@ -1,80 +1,89 @@
 # ========================
-# Python
+# OS / Editor
 # ========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-ryu-env
-__pycache__
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
 
 # ========================
-# Node / Vite / React / TS
+# Node / React / Vite
 # ========================
-
-# Node modules
-/node_modules
-/.pnp
+node_modules/
+.pnp
 .pnp.js
 
-# Vite build output
-/dist
-/build
+dist/
+build/
+.cache/
+.vite/
 
-# Local env files
 .env
 .env.local
 .env.*.local
 
-# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# TypeScript
 *.tsbuildinfo
 
 # ========================
 # ASP.NET Core
 # ========================
-
-# Build output
-/bin
-/obj
-/out
+bin/
+obj/
+out/
 **/bin/
 **/obj/
 
-# Visual Studio
-.vs/
-.vscode/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 
-# Rider IDE
-.idea/
-
-# ASP.NET Core runtime files
-appsettings.*.json
 appsettings.Development.json
 appsettings.Local.json
 
-# SQLite
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+
+.venv/
+venv/
+ryu-env/
+
+pip-wheel-metadata/
+.eggs/
+*.egg-info/
+
+.pytest_cache/
+.coverage
+coverage.xml
+
+# ========================
+# Databases
+# ========================
 *.db
 *.sqlite
 *.sqlite3
 
+# ========================
 # Logs
+# ========================
 *.log
 
 # ========================
-# OS-specific
+# Docker
 # ========================
-
-# macOS
-.DS_Store
-
-# Windows
-Thumbs.db
-ehthumbs.db
-Desktop.ini
+*.tar
+docker-compose.override.yml

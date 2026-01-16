@@ -1,0 +1,8 @@
+# Konstante
+TARGET_IP = '10.0.0.1'
+DEFAULT_PRIORITY = 10
+TABLE_MISS_PRIORITY = 1
+
+# REST API
+API_INSTANCE_NAME = 'hostapd_api_app'
+API_BASE_URL = '/hostapd'
