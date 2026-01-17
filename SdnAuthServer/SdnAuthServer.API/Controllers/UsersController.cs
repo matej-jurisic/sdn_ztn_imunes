@@ -11,14 +11,12 @@ namespace SdnAuthServer.API.Controllers
     public class UsersController(IUsersService usersService) : BaseController
     {
         [HttpPost]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserDto request)
         {
             return GetApiResult(await usersService.CreateUser(request));
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(Result<List<UserDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetUserList()
         {
             return GetApiResult(await usersService.GetUserList());

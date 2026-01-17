@@ -11,14 +11,12 @@ namespace SdnAuthServer.API.Controllers
     public class ResourcesController(IResourcesService resourcesService) : BaseController
     {
         [HttpGet]
-        [ProducesResponseType(typeof(ResourceDto), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetResourceList()
         {
             return GetApiResult(await resourcesService.GetResourceList());
         }
 
         [HttpPost]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> CreateResource(CreateResourceDto request)
         {
             return GetApiResult(await resourcesService.CreateResource(request));

@@ -29,7 +29,7 @@ import type { Resource, ResourceType } from "./types/Resource";
 import type { DataResult, Result } from "./types/Result";
 import type { User } from "./types/User";
 
-export const API_BASE = "http://localhost:5194/api";
+export const API_BASE = "http://localhost:5000/api";
 
 const resourceTypeLabels: Record<ResourceType, string> = {
     Host: "Host",
@@ -56,7 +56,7 @@ function App() {
     // Form states
     const [newUser, setNewUser] = useState({ name: "", role: "" });
     const [newDevice, setNewDevice] = useState({
-        ip: "",
+        mac: "",
         userId: null as number | null,
     });
     const [newResource, setNewResource] = useState({
@@ -164,7 +164,7 @@ function App() {
             const result: Result = await response.json();
             if (result.isSuccess) {
                 setDeviceModalOpen(false);
-                setNewDevice({ ip: "", userId: null });
+                setNewDevice({ mac: "", userId: null });
                 loadDevices();
             }
         } catch (error) {
@@ -363,11 +363,11 @@ function App() {
             >
                 <Stack>
                     <TextInput
-                        label="IP Address"
-                        placeholder="192.168.1.100"
-                        value={newDevice.ip}
+                        label="MAC"
+                        placeholder="42:00:aa:00:00:09"
+                        value={newDevice.mac}
                         onChange={(e) =>
-                            setNewDevice({ ...newDevice, ip: e.target.value })
+                            setNewDevice({ ...newDevice, mac: e.target.value })
                         }
                     />
                     <Select
@@ -551,7 +551,7 @@ function App() {
                         placeholder="Select device"
                         data={devices.map((d) => ({
                             value: d.id.toString(),
-                            label: `${d.ip} (${d.user?.name || "Unassigned"})`,
+                            label: `${d.mac} (${d.user?.name || "Unassigned"})`,
                         }))}
                         value={deviceAssignment.deviceId?.toString()}
                         onChange={(val) =>

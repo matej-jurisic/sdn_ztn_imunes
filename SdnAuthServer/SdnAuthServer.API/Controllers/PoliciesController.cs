@@ -11,28 +11,24 @@ namespace SdnAuthServer.API.Controllers
     public class PoliciesController(IPoliciesService policiesService) : BaseController
     {
         [HttpPost]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> CreatePolicy([FromBody] CreatePolicyDto request)
         {
             return GetApiResult(await policiesService.CreatePolicy(request));
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(Result<List<PolicyDto>>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetPolicyList()
         {
             return GetApiResult(await policiesService.GetPolicyList());
         }
 
         [HttpGet("check")]
-        [ProducesResponseType(typeof(Result<ActionDto>), StatusCodes.Status200OK)]
-        public async Task<IActionResult> CheckPolicy([FromQuery] string fromIp, [FromQuery] string toIp)
+        public async Task<IActionResult> CheckPolicy([FromQuery] string fromMac, [FromQuery] string toMac)
         {
-            return GetApiResult(await policiesService.CheckPolicy(fromIp, toIp));
+            return GetApiResult(await policiesService.CheckPolicy(fromMac, toMac));
         }
 
         [HttpPut("{id}")]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdatePolicy([FromRoute]int id, [FromBody] UpdatePolicyDto request)
         {
             return GetApiResult(await policiesService.UpdatePolicy(id, request));

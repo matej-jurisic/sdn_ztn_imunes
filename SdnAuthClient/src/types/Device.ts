@@ -3,7 +3,8 @@ import type { User } from "./User";
 
 export interface Device {
     id: number;
-    ip: string;
+    ip?: string;
+    mac: string;
     user?: User;
     resources?: Resource[];
 }

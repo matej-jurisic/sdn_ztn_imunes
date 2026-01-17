@@ -11,7 +11,6 @@ namespace SdnAuthServer.API.Controllers
     public class DevicesController(IDevicesService devicesService) : BaseController
     {
         [HttpPost]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> CreateDevice([FromBody] CreateDeviceDto request)
         {
             return GetApiResult(await devicesService.CreateDevice(request));
@@ -25,17 +24,21 @@ namespace SdnAuthServer.API.Controllers
         }
 
         [HttpPut]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> UpdateDevice([FromBody] UpdateDeviceDto request)
         {
             return GetApiResult(await devicesService.UpdateDevice(request));
         }
 
         [HttpPost("resource")]
-        [ProducesResponseType(typeof(Result), StatusCodes.Status200OK)]
         public async Task<IActionResult> AddDeviceToResource([FromBody] AddDeviceToResourceDto request)
         {
             return GetApiResult(await devicesService.AddDeviceToResource(request));
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> LoginDevice([FromBody] LoginDeviceDto request)
+        {
+            return GetApiResult(await devicesService.LoginDevice(request));
         }
     }
 }

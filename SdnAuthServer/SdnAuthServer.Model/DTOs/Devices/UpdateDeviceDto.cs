@@ -7,7 +7,7 @@ namespace SdnAuthServer.Model.DTOs.Devices
         [Required]
         public int Id { get; set; }
         [Required]
-        public string IP { get; set; } = string.Empty;
-        public int? UserId { get; set; }
+        public string? IP { get; set; }
+        public string Mac { get; set; } = string.Empty;
     }
 }

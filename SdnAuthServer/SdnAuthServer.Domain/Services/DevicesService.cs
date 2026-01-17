@@ -4,6 +4,7 @@ using SdnAuthServer.Domain.Interfaces;
 using SdnAuthServer.Model;
 using SdnAuthServer.Model.DTOs.Devices;
 using SdnAuthServer.Model.Entities;
+using SQLitePCL;
 
 namespace SdnAuthServer.Domain.Services
 {
@@ -31,6 +32,33 @@ namespace SdnAuthServer.Domain.Services
             return Result.Success();
         }
 
+        public async Task<Result> LoginDevice(LoginDeviceDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Mac))
+                return Result.Failure(ResultStatus.BadRequest, "MAC address is required.");
+            
+            var user = await context.Users.FirstOrDefaultAsync(x => x.Name == request.User);
+            
+            var existingDevice = await context.Devices.FirstOrDefaultAsync(x => x.Mac == request.Mac);
+
+            if (existingDevice != null)
+            {
+                existingDevice.UserId = user?.Id;
+                await context.SaveChangesAsync();
+                return Result.Success("Device user updated.");
+            }
+            
+            var device = new Device
+            {
+                Mac = request.Mac,
+                UserId = user?.Id,
+            };
+
+            await context.Devices.AddAsync(device);
+            await context.SaveChangesAsync();
+            return Result.Success("Device created and logged in.");
+        }
+
         public async Task<Result> CreateDevice(CreateDeviceDto request)
         {
             Device device = request.ToDomain();
@@ -54,8 +82,8 @@ namespace SdnAuthServer.Domain.Services
             var device = await context.Devices.FindAsync(request.Id);
             if (device == null) return Result.Failure(ResultStatus.NotFound);
 
+            device.Mac = request.Mac;
             device.IP = request.IP;
-            device.UserId = request.UserId;
 
             await context.SaveChangesAsync();
             return Result.Success();

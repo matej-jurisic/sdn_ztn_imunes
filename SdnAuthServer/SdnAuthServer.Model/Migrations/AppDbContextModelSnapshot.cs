@@ -23,6 +23,9 @@ namespace SdnAuthServer.Model.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("IP")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Mac")
                         .IsRequired()
                         .HasColumnType("TEXT");
 

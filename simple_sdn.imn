@@ -130,6 +130,14 @@
                     "ipv4_addrs" : ["10.0.2.21/24"],
                     "ipv6_addrs" : ["fc00:3::20/64"],
                     "mac"        : "42:00:aa:00:00:06"
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l6",
+                    "ipv4_addrs" : ["10.0.1.21/24"],
+                    "ipv6_addrs" : ["fc00:4::21/64"],
+                    "mac"        : "42:00:aa:00:00:05"
                 }
             },
             "custom_configs"      : {
@@ -191,6 +199,14 @@
                     "ipv4_addrs" : ["10.0.2.30/24"],
                     "ipv6_addrs" : ["fc00:3::22/64"],
                     "mac"        : "42:00:aa:00:00:0a"
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l7",
+                    "ipv4_addrs" : ["10.0.3.21/24"],
+                    "ipv6_addrs" : ["fc00:6::21/64"],
+                    "mac"        : "42:00:aa:00:00:07"
                 }
             },
             "custom_image"        : "imunes/template:hostapd",
@@ -214,6 +230,36 @@
                     "type" : "phys",
                     "name" : "e2",
                     "link" : "l4"
+                }
+            }
+        },
+        "n7" : {
+            "type"      : "ext",
+            "name"      : "ext1",
+            "nat_iface" : "enp1s0",
+            "ifaces"    : {
+                "ifc0" : {
+                    "type"       : "phys",
+                    "name"       : "ext0",
+                    "link"       : "l6",
+                    "ipv4_addrs" : ["10.0.1.20/24"],
+                    "ipv6_addrs" : ["fc00:4::20/64"],
+                    "mac"        : "42:00:aa:99:50:00"
+                }
+            }
+        },
+        "n8" : {
+            "type"      : "ext",
+            "name"      : "ext2",
+            "nat_iface" : "enp1s0",
+            "ifaces"    : {
+                "ifc0" : {
+                    "type"       : "phys",
+                    "name"       : "ext0",
+                    "link"       : "l7",
+                    "ipv4_addrs" : ["10.0.3.20/24"],
+                    "ipv6_addrs" : ["fc00:6::20/64"],
+                    "mac"        : "42:00:aa:16:f0:00"
                 }
             }
         }
@@ -242,6 +288,14 @@
         "l4" : {
             "peers"        : "n5 n4",
             "peers_ifaces" : "ifc2 ifc1"
+        },
+        "l6" : {
+            "peers"        : "n7 n3",
+            "peers_ifaces" : "ifc0 ifc2"
+        },
+        "l7" : {
+            "peers"        : "n8 n4",
+            "peers_ifaces" : "ifc0 ifc2"
         }
     },
     "gui"     : {
@@ -268,6 +322,12 @@
             },
             "l4" : {
                 "peers" : "n5 n4"
+            },
+            "l6" : {
+                "peers" : "n7 n3"
+            },
+            "l7" : {
+                "peers" : "n8 n4"
             }
         },
         "nodes"    : {
@@ -292,8 +352,8 @@
             "n3" : {
                 "label"       : "sdn_controller",
                 "canvas"      : "c0",
-                "iconcoords"  : "168 120",
-                "labelcoords" : "168 151"
+                "iconcoords"  : "144 216",
+                "labelcoords" : "144 247"
             },
             "n6" : {
                 "label"       : "pc3",
@@ -304,14 +364,26 @@
             "n4" : {
                 "label"       : "hostapd",
                 "canvas"      : "c0",
-                "iconcoords"  : "816 120",
-                "labelcoords" : "821 157"
+                "iconcoords"  : "624 240",
+                "labelcoords" : "629 277"
             },
             "n5" : {
                 "label"       : "switch1",
                 "canvas"      : "c0",
                 "iconcoords"  : "408 144",
                 "labelcoords" : "408 167"
+            },
+            "n7" : {
+                "label"       : "ext1",
+                "canvas"      : "c0",
+                "iconcoords"  : "96 48",
+                "labelcoords" : "96 85"
+            },
+            "n8" : {
+                "label"       : "ext2",
+                "canvas"      : "c0",
+                "iconcoords"  : "720 72",
+                "labelcoords" : "720 109"
             }
         }
     }
