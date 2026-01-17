@@ -1,0 +1,140 @@
+{
+    "options" : {
+        "version" : "2"
+    },
+    "gui"     : {
+        "canvases" : {
+            "c0" : {
+                "name" : "Canvas0"
+            }
+        },
+        "nodes"    : {
+            "n0" : {
+                "label"       : "radius",
+                "canvas"      : "c0",
+                "iconcoords"  : "648 360",
+                "labelcoords" : "648 396"
+            },
+            "n2" : {
+                "label"       : "ext1",
+                "canvas"      : "c0",
+                "iconcoords"  : "240 96",
+                "labelcoords" : "240 133"
+            },
+            "n4" : {
+                "label"       : "hostapd",
+                "canvas"      : "c0",
+                "iconcoords"  : "240 360",
+                "labelcoords" : "240 385"
+            }
+        },
+        "links"    : {
+            "l0" : {
+                "peers" : "n4 n0"
+            },
+            "l1" : {
+                "peers" : "n4 n2"
+            }
+        }
+    },
+    "nodes"   : {
+        "n0" : {
+            "type"                : "host",
+            "name"                : "radius",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l0",
+                    "ipv4_addrs" : ["10.0.0.10/24"],
+                    "ipv6_addrs" : ["fc00::10/64"],
+                    "mac"        : "42:00:aa:00:00:01"
+                }
+            },
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "default" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "echo \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\ncat << EOF >> /etc/freeradius/3.0/clients.conf\n\nclient hostapd {\n        ipaddr = 10.0.0.1\n        secret = testing123\n        shortname = IMUNES_AP\n}\n\nEOF\n\ncat << EOF >> /etc/freeradius/3.0/users\n\ntestuser Cleartext-Password := \"testing123\"\n\nEOF\n\n# freeradius -d /etc/freeradius/3.0 -X > /var/log/freeradius.log 2>&1 &"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG default",
+            "custom_enabled"      : "true"
+        },
+        "n2" : {
+            "type"      : "ext",
+            "name"      : "ext1",
+            "nat_iface" : "wlp2s0",
+            "ifaces"    : {
+                "ifc0" : {
+                    "type"       : "phys",
+                    "name"       : "ext0",
+                    "link"       : "l1",
+                    "ipv4_addrs" : ["10.0.1.20/24"],
+                    "ipv6_addrs" : ["fc00:1::20/64"],
+                    "mac"        : "42:00:aa:9c:2e:00"
+                }
+            }
+        },
+        "n4" : {
+            "type"                : "router",
+            "name"                : "hostapd",
+            "model"               : "frr",
+            "router_config"       : "rip 1 ripng 1 ospf 0 ospf6 0 bgp 0 ldp 0",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l0",
+                    "ipv4_addrs" : ["10.0.0.1/24"],
+                    "ipv6_addrs" : ["fc00::1/64"],
+                    "mac"        : "42:00:aa:00:00:00"
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l1",
+                    "ipv4_addrs" : ["10.0.1.1/24"],
+                    "ipv6_addrs" : ["fc00:1::1/64"],
+                    "mac"        : "42:00:aa:00:00:02",
+                    "nat_state"  : "on"
+                }
+            },
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "default" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\n# DHCP\nmkdir -p /var/lib/dhcp\ntouch /var/lib/dhcp/dhcpd.leases\n\ncat << EOF > /etc/dhcp/dhcpd.conf\noption domain-name-servers 8.8.8.8;\n\ndefault-lease-time 600;\nmax-lease-time 7200;\nddns-update-style none;\n\nsubnet 10.254.239.0 netmask 255.255.255.0 {\n  range 10.254.239.10 10.254.239.20;\n  option routers 10.254.239.1;\n}\n\nEOF\n\n# hostapd\ncat << EOF >> /etc/hostapd/hostapd.conf\n\nlogger_stdout=1\nlogger_stdout_level=0\n\ninterface=wlp0s20f0u1\ndriver=nl80211\nssid=IMUNES_AP\nhw_mode=g\nchannel=6\nmacaddr_acl=0\nauth_algs=1\nwpa=2\nwpa_key_mgmt=WPA-EAP\nwpa_pairwise=CCMP\nwpa_passphrase=testing123\nieee80211n=1\nieee80211w=0\nieee8021x=1\neap_server=0\n\nwmm_enabled=1\nwpa_group_rekey=300\nwpa_gmk_rekey=86400\n\nown_ip_addr=10.0.0.1\nauth_server_addr=10.0.0.10\nauth_server_port=1812\nauth_server_shared_secret=testing123\n\nEOF\n\n# hostapd -B /etc/hostapd/hostapd.conf"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG default",
+            "custom_enabled"      : "true"
+        }
+    },
+    "links"   : {
+        "l0" : {
+            "peers"        : "n4 n0",
+            "peers_ifaces" : "ifc1 ifc1"
+        },
+        "l1" : {
+            "peers"        : "n4 n2",
+            "peers_ifaces" : "ifc2 ifc0"
+        }
+    }
+}
