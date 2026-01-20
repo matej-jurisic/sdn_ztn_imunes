@@ -139,7 +139,7 @@
                 "NODE_CONFIG" : {
                     "default" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\n# DHCP\nmkdir -p /var/lib/dhcp\ntouch /var/lib/dhcp/dhcpd.leases\n\ncat << EOF > /etc/dhcp/dhcpd.conf\noption domain-name-servers 8.8.8.8;\n\ndefault-lease-time 600;\nmax-lease-time 7200;\nddns-update-style none;\n\nsubnet 10.0.2.0 netmask 255.255.255.0 {\n  range 10.0.2.10 10.0.2.20;\n  option routers 10.0.2.1;\n}\n\nEOF\n\n# hostapd\ncat << EOF >> /etc/hostapd/hostapd.conf\n\nnterface=eth2\ndriver=wired\n\nlogger_stdout=1\nlogger_stdout_level=0\n\nieee8021x=1\neapol_version=2\nuse_pae_group_addr=1\nwpa=0\n\n# RADIUS server\nown_ip_addr=10.0.0.1\nauth_server_addr=10.0.0.10\nauth_server_port=1812\nauth_server_shared_secret=testing123\n\nEOF\n\n# hostapd -B /etc/hostapd/hostapd.conf"
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\n# DHCP\nmkdir -p /var/lib/dhcp\ntouch /var/lib/dhcp/dhcpd.leases\n\n# syslog\nrsyslogd\n\ncat << EOF > /etc/dhcp/dhcpd.conf\noption domain-name-servers 8.8.8.8;\n\ndefault-lease-time 600;\nmax-lease-time 7200;\nddns-update-style none;\n\nsubnet 10.0.2.0 netmask 255.255.255.0 {\n  range 10.0.2.10 10.0.2.20;\n  option routers 10.0.2.1;\n}\n\nEOF\n\n# hostapd\ncat << EOF >> /etc/hostapd/hostapd.conf\n\ninterface=eth2\ndriver=wired\n\nlogger_syslog=-1\nlogger_syslog_level=0\n\n\nieee8021x=1\neapol_version=2\nwpa=0\n\n# RADIUS server\nown_ip_addr=10.0.0.1\nauth_server_addr=10.0.0.10\nauth_server_port=1812\nauth_server_shared_secret=testing123\n\nEOF\n\n# hostapd -B /etc/hostapd/hostapd.conf"
                     }
                 }
             },
@@ -170,7 +170,7 @@
                 "NODE_CONFIG" : {
                     "default" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf"
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\n\n# CONFIG\n \ncat << EOF >>  /etc/wpa_supplicant/wired.conf\n\nctrl_interface=/run/wpa_supplicant\nap_scan=0\n\nnetwork={\n    key_mgmt=IEEE8021X\n    eap=PEAP\n    identity=\"testuser\"\n    password=\"testing123\"\n    phase2=\"auth=MSCHAPV2\"\n    eapol_flags=0\n}\n\nEOF\n"
                     }
                 }
             },
