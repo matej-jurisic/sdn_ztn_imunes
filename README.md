@@ -2,8 +2,8 @@
 
 ## Upute za pokretanje
 
-- dohvatiti simple_sdn.imn IMUNES topologiju
-- dohvatiti switch.sh i simple_controller.py iz scripts foldera
+- dohvatiti [switch_discovery.imn](switch_discovery.imn) IMUNES topologiju
+- dohvatiti [switch.sh](./scripts/switch.sh) i [newHopeDiscoveryController.py](./scripts/newHopeDiscoveryController.py) iz scripts foldera
 
 Najprije je potrebno kreirati docker image s potrebnom verzijom Pythona i paketima.
 
@@ -16,12 +16,14 @@ did=`docker run --detach --tty --net='bridge' $ULIMITS $vroot`
 docker exec -it $did sh
 ```
 
+NAPOMENA! Ovo se razlikuje od dosadašnjih zato što je dodan libbz2-dev.
+
 Zatim unutar containera instalirati potrebne pakete i Python:
 
 ```bash
 apt update
 apt upgrade
-apt-get install libssl-dev libffi-dev zlib1g-dev build-essential wget openvswitch-switch openvswitch-common
+apt-get install libssl-dev libffi-dev zlib1g-dev libbz2-dev build-essential wget openvswitch-switch openvswitch-common
 
 wget https://www.python.org/ftp/python/3.9.18/Python-3.9.18.tgz
 tar -xf Python-3.9.18.tgz
@@ -54,7 +56,7 @@ docker cp path/to/switch.sh container_id:/
 Dodati simple_controller.py u container:
 
 ```bash
-docker cp path/to/simple_controller.py container_id:/
+docker cp path/to/newHopeDiscoveryController.py container_id:/
 ```
 
 Alternativna dodavanju datoteka direktno u container je korištenje hcp naredbe.
@@ -68,7 +70,7 @@ docker commit container_id imunes/template:sdn
 Pokrenuti simple_sdn.imn:
 
 ```bash
-imunes simple_sdn.imn
+imunes switch_discovery.imn
 ```
 
 Pokrenuti eksperiment.
@@ -85,9 +87,8 @@ Na sdn_controller:
 ```bash
 python3.9 -m venv ryu-env
 source ryu-env/bin/activate
-ryu-manager simple_controller.py
+ryu-manager newHopeDiscoveryController.py
 ```
 
-- zbog filtriranja po izvorišnoj IP adresi (dozvoljene adrese su 10.0.0.1 i 10.0.0.2), sada bi komunikacija između pc1 i pc2 trebala raditi, a između pc1 i pc3, te pc2 i pc3 ne
-
+PROBLEM: Zbog nepoznatih razloga link discovery ne radi. LLDP paketi se šalju ali ne dolaze do controllera.
 	

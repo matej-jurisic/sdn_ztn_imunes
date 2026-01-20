@@ -1,0 +1,256 @@
+{
+    "options" : {
+        "version" : "2"
+    },
+    "gui"     : {
+        "canvases" : {
+            "c0" : {
+                "name" : "Canvas0"
+            }
+        },
+        "nodes"    : {
+            "n0" : {
+                "label"       : "sdn_controller",
+                "canvas"      : "c0",
+                "iconcoords"  : "408 144",
+                "labelcoords" : "482 135"
+            },
+            "n1" : {
+                "label"       : "sdn_sw1",
+                "canvas"      : "c0",
+                "iconcoords"  : "168 408",
+                "labelcoords" : "168 439"
+            },
+            "n2" : {
+                "label"       : "sdn_sw2",
+                "canvas"      : "c0",
+                "iconcoords"  : "432 408",
+                "labelcoords" : "432 439"
+            },
+            "n6" : {
+                "label"       : "switch1",
+                "canvas"      : "c0",
+                "iconcoords"  : "168 216",
+                "labelcoords" : "168 239"
+            },
+            "n3" : {
+                "label"       : "sdn_sw3",
+                "canvas"      : "c0",
+                "iconcoords"  : "744 408",
+                "labelcoords" : "744 439"
+            }
+        },
+        "links"    : {
+            "l0" : {
+                "peers" : "n0 n6"
+            },
+            "l1" : {
+                "peers" : "n6 n1"
+            },
+            "l2" : {
+                "peers" : "n6 n2"
+            },
+            "l3" : {
+                "peers" : "n6 n3"
+            },
+            "l4" : {
+                "peers" : "n1 n2"
+            },
+            "l5" : {
+                "peers" : "n2 n3"
+            }
+        }
+    },
+    "nodes"   : {
+        "n0" : {
+            "type"                : "pc",
+            "name"                : "sdn_controller",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l0",
+                    "ipv4_addrs" : ["10.0.250.10/24"],
+                    "mac"        : "42:00:aa:00:00:00"
+                }
+            },
+            "custom_image"        : "imunes/template:sdn"
+        },
+        "n1" : {
+            "type"                : "pc",
+            "name"                : "sdn_sw1",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l1",
+                    "ipv4_addrs" : ["10.0.250.20/24"],
+                    "mac"        : "42:00:aa:00:00:01"
+                },
+                "ifc2" : {
+                    "type" : "phys",
+                    "name" : "eth1",
+                    "link" : "l4",
+                    "mac"  : "42:00:aa:00:00:04"
+                }
+            },
+            "custom_image"        : "imunes/template:sdn",
+            "custom_enabled"      : "true",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "default" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "# autoconfig start\nchmod +x switch.sh\n# autoconfig end"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG default"
+        },
+        "n2" : {
+            "type"                : "pc",
+            "name"                : "sdn_sw2",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l2",
+                    "ipv4_addrs" : ["10.0.250.21/24"],
+                    "mac"        : "42:00:aa:00:00:02"
+                },
+                "ifc2" : {
+                    "type" : "phys",
+                    "name" : "eth1",
+                    "link" : "l4",
+                    "mac"  : "42:00:aa:00:00:05"
+                },
+                "ifc3" : {
+                    "type" : "phys",
+                    "name" : "eth2",
+                    "link" : "l5",
+                    "mac"  : "42:00:aa:00:00:06"
+                }
+            },
+            "custom_image"        : "imunes/template:sdn",
+            "custom_enabled"      : "true",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "default" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "# autoconfig start\nchmod +x switch.sh\n# autoconfig end"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG default"
+        },
+        "n6" : {
+            "type"   : "lanswitch",
+            "name"   : "switch1",
+            "ifaces" : {
+                "ifc0" : {
+                    "type" : "phys",
+                    "name" : "e0",
+                    "link" : "l0"
+                },
+                "ifc1" : {
+                    "type" : "phys",
+                    "name" : "e1",
+                    "link" : "l1"
+                },
+                "ifc2" : {
+                    "type" : "phys",
+                    "name" : "e2",
+                    "link" : "l2"
+                },
+                "ifc3" : {
+                    "type" : "phys",
+                    "name" : "e3",
+                    "link" : "l3"
+                }
+            }
+        },
+        "n3" : {
+            "type"                : "pc",
+            "name"                : "sdn_sw3",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l3",
+                    "ipv4_addrs" : ["10.0.250.22/24"],
+                    "mac"        : "42:00:aa:00:00:03"
+                },
+                "ifc2" : {
+                    "type" : "phys",
+                    "name" : "eth1",
+                    "link" : "l5",
+                    "mac"  : "42:00:aa:00:00:07"
+                }
+            },
+            "custom_image"        : "imunes/template:sdn",
+            "custom_enabled"      : "true",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "default" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "# autoconfig start\nchmod +x switch.sh\n# autoconfig end"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG default"
+        }
+    },
+    "links"   : {
+        "l0" : {
+            "peers"        : "n0 n6",
+            "peers_ifaces" : "ifc1 ifc0"
+        },
+        "l1" : {
+            "peers"        : "n6 n1",
+            "peers_ifaces" : "ifc1 ifc1"
+        },
+        "l2" : {
+            "peers"        : "n6 n2",
+            "peers_ifaces" : "ifc2 ifc1"
+        },
+        "l3" : {
+            "peers"        : "n6 n3",
+            "peers_ifaces" : "ifc3 ifc1"
+        },
+        "l4" : {
+            "peers"        : "n1 n2",
+            "peers_ifaces" : "ifc2 ifc2"
+        },
+        "l5" : {
+            "peers"        : "n2 n3",
+            "peers_ifaces" : "ifc3 ifc2"
+        }
+    }
+}
