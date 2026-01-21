@@ -3,7 +3,7 @@
         "version" : "2"
     },
     "nodes"   : {
-        "n0" : {
+        "n0"  : {
             "type"                : "pc",
             "name"                : "pc1",
             "auto_default_routes" : "enabled",
@@ -17,23 +17,15 @@
                 "ifc1" : {
                     "type"       : "phys",
                     "name"       : "eth0",
-                    "link"       : "l0",
-                    "ipv4_addrs" : ["10.0.0.1/24"],
-                    "ipv6_addrs" : ["fc00::20/64"],
-                    "mac"        : "42:00:aa:00:00:00"
+                    "link"       : "l9",
+                    "ipv4_addrs" : ["10.0.0.21/24"],
+                    "ipv6_addrs" : ["fc00:2::21/64"],
+                    "mac"        : "42:00:aa:00:00:0c"
                 }
             },
-            "custom_enabled"      : "true",
-            "custom_configs"      : {
-                "NODE_CONFIG" : {
-                    "pc1_conf" : {
-                        "custom_command" : "/bin/sh",
-                        "custom_config"  : "ip addr add 10.0.0.1/24 dev eth0"
-                    }
-                }
-            }
+            "custom_enabled"      : "false"
         },
-        "n1" : {
+        "n1"  : {
             "type"                : "pc",
             "name"                : "pc2",
             "auto_default_routes" : "enabled",
@@ -47,25 +39,17 @@
                 "ifc1" : {
                     "type"       : "phys",
                     "name"       : "eth0",
-                    "link"       : "l1",
-                    "ipv4_addrs" : ["10.0.0.2/24"],
-                    "ipv6_addrs" : ["fc00:1::21/64"],
-                    "mac"        : "42:00:aa:00:00:03"
+                    "link"       : "l10",
+                    "ipv4_addrs" : ["10.0.0.22/24"],
+                    "ipv6_addrs" : ["fc00:5::21/64"],
+                    "mac"        : "42:00:aa:00:00:0e"
                 }
             },
-            "custom_configs"      : {
-                "NODE_CONFIG" : {
-                    "pc2_conf" : {
-                        "custom_command" : "/bin/sh",
-                        "custom_config"  : "ip addr add 10.0.0.2/24 dev eth0"
-                    }
-                }
-            },
-            "custom_enabled"      : "true"
+            "custom_enabled"      : "false"
         },
-        "n2" : {
+        "n2"  : {
             "type"                : "pc",
-            "name"                : "sdn_switch",
+            "name"                : "sdn_sw1",
             "auto_default_routes" : "enabled",
             "ifaces"              : {
                 "ifc0" : {
@@ -75,44 +59,59 @@
                     "ipv6_addrs" : ["::1/128"]
                 },
                 "ifc1" : {
-                    "type" : "phys",
-                    "name" : "eth0",
-                    "link" : "l0",
-                    "mac"  : "42:00:aa:00:00:01"
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l0",
+                    "ipv4_addrs" : ["10.0.2.20/24"],
+                    "ipv6_addrs" : ["fc00:3::21/64"],
+                    "mac"        : "42:00:aa:00:00:00"
                 },
                 "ifc2" : {
-                    "type" : "phys",
-                    "name" : "eth1",
-                    "link" : "l1",
-                    "mac"  : "42:00:aa:00:00:02"
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l5",
+                    "ipv4_addrs" : ["10.0.0.20/24"],
+                    "ipv6_addrs" : ["fc00::20/64"],
+                    "mac"        : "42:00:aa:00:00:03"
                 },
                 "ifc3" : {
                     "type"       : "phys",
                     "name"       : "eth2",
-                    "link"       : "l3",
-                    "ipv4_addrs" : ["10.0.2.20/24"],
+                    "link"       : "l9",
+                    "ipv4_addrs" : ["10.0.5.20/24"],
                     "ipv6_addrs" : ["fc00:2::20/64"],
-                    "mac"        : "42:00:aa:00:00:04"
+                    "mac"        : "42:00:aa:00:00:0b"
                 },
                 "ifc4" : {
-                    "type" : "phys",
-                    "name" : "eth4",
-                    "link" : "l5",
-                    "mac"  : "42:00:aa:00:00:08"
+                    "type"       : "phys",
+                    "name"       : "eth3",
+                    "link"       : "l10",
+                    "ipv4_addrs" : ["10.0.6.20/24"],
+                    "ipv6_addrs" : ["fc00:5::20/64"],
+                    "mac"        : "42:00:aa:00:00:0d"
+                },
+                "ifc5" : {
+                    "type"       : "phys",
+                    "name"       : "eth4",
+                    "link"       : "l11",
+                    "ipv4_addrs" : ["10.0.7.20/24"],
+                    "ipv6_addrs" : ["fc00:7::20/64"],
+                    "mac"        : "42:00:aa:00:00:0f"
                 }
             },
             "custom_configs"      : {
                 "NODE_CONFIG" : {
                     "openvswitch_conf" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "jls\napt-get update\napt-get install -y openvswitch-switch openvswitch-common\nservice openvswitch-switch start\novs-vsctl add-br br0\novs-vsctl add-port br0 eth0\novs-vsctl add-port br0 eth1\novs-vsctl add-port br0 eth4\novs-vsctl set-controller br0 tcp:10.0.2.21:6633"
+                        "custom_config"  : "chmod +x switch.sh\n./switch.sh 1,2,3,4\n"
                     }
                 }
             },
             "custom_enabled"      : "true",
-            "custom_image"        : "imunes/template:sdn"
+            "custom_image"        : "imunes/sdn:openvs",
+            "custom_selected"     : "NODE_CONFIG openvswitch_conf"
         },
-        "n3" : {
+        "n3"  : {
             "type"                : "pc",
             "name"                : "sdn_controller",
             "auto_default_routes" : "enabled",
@@ -130,28 +129,21 @@
                     "ipv4_addrs" : ["10.0.2.21/24"],
                     "ipv6_addrs" : ["fc00:3::20/64"],
                     "mac"        : "42:00:aa:00:00:06"
-                },
-                "ifc2" : {
-                    "type"       : "phys",
-                    "name"       : "eth1",
-                    "link"       : "l6",
-                    "ipv4_addrs" : ["10.0.1.21/24"],
-                    "ipv6_addrs" : ["fc00:4::21/64"],
-                    "mac"        : "42:00:aa:00:00:05"
-                }
-            },
-            "custom_configs"      : {
-                "NODE_CONFIG" : {
-                    "ryu_conf" : {
-                        "custom_command" : "/bin/sh",
-                        "custom_config"  : "echo \"nameserver 8.8.8.8\" > /etc/resolv.conf\napt-get update\napt-get install libssl-dev libffi-dev zlib1g-dev\napt-get install build-essential\napt-get install wget\nwget https://www.python.org/ftp/python/3.9.18/Python-3.9.18.tgz\ntar -xf Python-3.9.18\ncd Python-3.9.18\n./configure --enable-optimizations --with-ensurepip=install\nmake -j$(nproc)\nmake altinstall\ncd ..\npython3.9 -m venv ryu-env\nsource ryu-env/bin/activate\npip install \"ryu==4.34\" \"eventlet==0.30.2\" \"greenlet==2.0.2\"\npip install \"setuptools==57.5.0\"\ncat << 'EOF' > simple_controller.py\nfrom ryu.base import app_manager\nfrom ryu.controller import ofp_event\nfrom ryu.controller.handler import CONFIG_DISPATCHER, MAIN_DISPATCHER\nfrom ryu.controller.handler import set_ev_cls\nfrom ryu.ofproto import ofproto_v1_3\nfrom ryu.lib.packet import packet, ethernet, ipv4\n\n\nclass SimpleFirewall(app_manager.RyuApp):\n    OFP_VERSIONS = [ofproto_v1_3.OFP_VERSION]\n\n    def __init__(self, *args, **kwargs):\n        super(SimpleFirewall, self).__init__(*args, **kwargs)\n        # Allowed source IPs\n        self.allowed_ips = {'10.0.0.1', '10.0.0.2'}\n\n    @set_ev_cls(ofp_event.EventOFPSwitchFeatures, CONFIG_DISPATCHER)\n    def switch_features_handler(self, ev):\n        \"\"\"Called when a switch connects; install default (drop) rule.\"\"\"\n        datapath = ev.msg.datapath\n        ofproto = datapath.ofproto\n        parser = datapath.ofproto_parser\n\n        # Default: drop all packets (priority 0)\n        match = parser.OFPMatch()\n        actions = []  # No actions = drop\n        self.add_flow(datapath, 0, match, actions)\n\n        self.logger.info(\"Switch connected: %s\", datapath.id)\n\n    def add_flow(self, datapath, priority, match, actions, buffer_id=None):\n        \"\"\"Helper to install a flow rule.\"\"\"\n        ofproto = datapath.ofproto\n        parser = datapath.ofproto_parser\n        inst = [parser.OFPInstructionActions(ofproto.OFPIT_APPLY_ACTIONS, actions)]\n\n        if buffer_id:\n            mod = parser.OFPFlowMod(datapath=datapath, buffer_id=buffer_id,\n                                    priority=priority, match=match,\n                                    instructions=inst)\n        else:\n            mod = parser.OFPFlowMod(datapath=datapath, priority=priority,\n                                    match=match, instructions=inst)\n        datapath.send_msg(mod)\n\n    @set_ev_cls(ofp_event.EventOFPPacketIn, MAIN_DISPATCHER)\n    def packet_in_handler(self, ev):\n        \"\"\"Handle packets that miss the flow table.\"\"\"\n        msg = ev.msg\n        datapath = msg.datapath\n        parser = datapath.ofproto_parser\n        ofproto = datapath.ofproto\n\n        pkt = packet.Packet(msg.data)\n        ip_pkt = pkt.get_protocol(ipv4.ipv4)\n\n        if ip_pkt:\n            src_ip = ip_pkt.src\n            dst_ip = ip_pkt.dst\n            self.logger.info(\"Packet in: %s -> %s\", src_ip, dst_ip)\n\n            # Allow if source IP is in allowed list\n            if src_ip in self.allowed_ips:\n                actions = [parser.OFPActionOutput(ofproto.OFPP_FLOOD)]\n                match = parser.OFPMatch(eth_type=0x0800, ipv4_src=src_ip)\n                self.add_flow(datapath, 10, match, actions)\n                out = parser.OFPPacketOut(\n                    datapath=datapath,\n                    buffer_id=ofproto.OFP_NO_BUFFER,\n                    in_port=msg.match['in_port'],\n                    actions=actions,\n                    data=msg.data)\n                datapath.send_msg(out)\n                return\n\n            # Drop if from 10.0.0.3 or others\n            match = parser.OFPMatch(eth_type=0x0800, ipv4_src=ip_pkt.src)\n            self.add_flow(datapath, 20, match, [])  # Drop rule\n            self.logger.info(\"Dropping packets from %s\", src_ip)\n            return\nEOF\nryu-manager simple_controller.py"
-                    }
                 }
             },
             "custom_enabled"      : "true",
-            "custom_image"        : "imunes/template:sdn"
+            "custom_image"        : "imunes/sdn:controller",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "controller_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "python3.9 -m venv ryu-env"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG controller_conf"
         },
-        "n6" : {
+        "n6"  : {
             "type"                : "pc",
             "name"                : "pc3",
             "auto_default_routes" : "enabled",
@@ -165,23 +157,15 @@
                 "ifc1" : {
                     "type"       : "phys",
                     "name"       : "eth0",
-                    "link"       : "l5",
-                    "ipv4_addrs" : ["10.0.0.3/24"],
-                    "ipv6_addrs" : ["fc00:5::21/64"],
-                    "mac"        : "42:00:aa:00:00:09"
+                    "link"       : "l11",
+                    "ipv4_addrs" : ["10.0.0.23/24"],
+                    "ipv6_addrs" : ["fc00:7::21/64"],
+                    "mac"        : "42:00:aa:00:00:10"
                 }
             },
-            "custom_configs"      : {
-                "NODE_CONFIG" : {
-                    "pc3_conf" : {
-                        "custom_command" : "/bin/sh",
-                        "custom_config"  : "ip addr add 10.0.0.3/24 dev eth0"
-                    }
-                }
-            },
-            "custom_enabled"      : "true"
+            "custom_enabled"      : "false"
         },
-        "n4" : {
+        "n4"  : {
             "type"                : "pc",
             "name"                : "hostapd",
             "auto_default_routes" : "enabled",
@@ -199,20 +183,21 @@
                     "ipv4_addrs" : ["10.0.2.30/24"],
                     "ipv6_addrs" : ["fc00:3::22/64"],
                     "mac"        : "42:00:aa:00:00:0a"
-                },
-                "ifc2" : {
-                    "type"       : "phys",
-                    "name"       : "eth1",
-                    "link"       : "l7",
-                    "ipv4_addrs" : ["10.0.3.21/24"],
-                    "ipv6_addrs" : ["fc00:6::21/64"],
-                    "mac"        : "42:00:aa:00:00:07"
                 }
             },
-            "custom_image"        : "imunes/template:hostapd",
-            "custom_enabled"      : "true"
+            "custom_image"        : "imunes/sdn:hostapd",
+            "custom_enabled"      : "true",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "hostapd_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "touch test_syslog.log\npython3 hostapd_monitor.py &"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG hostapd_conf"
         },
-        "n5" : {
+        "n5"  : {
             "type"   : "lanswitch",
             "name"   : "switch1",
             "ifaces" : {
@@ -221,19 +206,210 @@
                     "name" : "e0",
                     "link" : "l2"
                 },
-                "ifc1" : {
-                    "type" : "phys",
-                    "name" : "e1",
-                    "link" : "l3"
-                },
                 "ifc2" : {
                     "type" : "phys",
                     "name" : "e2",
                     "link" : "l4"
+                },
+                "ifc1" : {
+                    "type" : "phys",
+                    "name" : "e1",
+                    "link" : "l0"
+                },
+                "ifc3" : {
+                    "type" : "phys",
+                    "name" : "e3",
+                    "link" : "l1"
+                },
+                "ifc4" : {
+                    "type" : "phys",
+                    "name" : "e4",
+                    "link" : "l3"
+                },
+                "ifc5" : {
+                    "type" : "phys",
+                    "name" : "e5",
+                    "link" : "l14"
                 }
             }
         },
-        "n7" : {
+        "n9"  : {
+            "type"                : "pc",
+            "name"                : "sdn_sw2",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l1",
+                    "ipv4_addrs" : ["10.0.2.22/24"],
+                    "ipv6_addrs" : ["fc00:3::23/64"],
+                    "mac"        : "42:00:aa:00:00:01"
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l5",
+                    "ipv4_addrs" : ["10.0.0.21/24"],
+                    "ipv6_addrs" : ["fc00::21/64"],
+                    "mac"        : "42:00:aa:00:00:04"
+                },
+                "ifc3" : {
+                    "type"       : "phys",
+                    "name"       : "eth2",
+                    "link"       : "l8",
+                    "ipv4_addrs" : ["10.0.4.20/24"],
+                    "ipv6_addrs" : ["fc00:1::20/64"],
+                    "mac"        : "42:00:aa:00:00:08"
+                },
+                "ifc4" : {
+                    "type"       : "phys",
+                    "name"       : "eth3",
+                    "link"       : "l12",
+                    "ipv4_addrs" : ["10.0.8.20/24"],
+                    "ipv6_addrs" : ["fc00:8::20/64"],
+                    "mac"        : "42:00:aa:00:00:11"
+                }
+            },
+            "custom_image"        : "imunes/sdn:openvs",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "openvswitch_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "chmod +x switch.sh\n./switch.sh 1,2,3"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG openvswitch_conf",
+            "custom_enabled"      : "true"
+        },
+        "n10" : {
+            "type"                : "pc",
+            "name"                : "sdn_sw3",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l3",
+                    "ipv4_addrs" : ["10.0.2.23/24"],
+                    "ipv6_addrs" : ["fc00:3::24/64"],
+                    "mac"        : "42:00:aa:00:00:02"
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l8",
+                    "ipv4_addrs" : ["10.0.4.21/24"],
+                    "ipv6_addrs" : ["fc00:1::21/64"],
+                    "mac"        : "42:00:aa:00:00:09"
+                },
+                "ifc3" : {
+                    "type"       : "phys",
+                    "name"       : "eth2",
+                    "link"       : "l13",
+                    "ipv4_addrs" : ["10.0.9.20/24"],
+                    "ipv6_addrs" : ["fc00:9::20/64"],
+                    "mac"        : "42:00:aa:00:00:13"
+                }
+            },
+            "custom_image"        : "imunes/sdn:openvs",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "openvswitch_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "chmod +x switch.sh\n./switch.sh 1,2"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG openvswitch_conf",
+            "custom_enabled"      : "true"
+        },
+        "n11" : {
+            "type"                : "pc",
+            "name"                : "pc6",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l12",
+                    "ipv4_addrs" : ["10.0.0.26/24"],
+                    "ipv6_addrs" : ["fc00:8::21/64"],
+                    "mac"        : "42:00:aa:00:00:12"
+                }
+            }
+        },
+        "n12" : {
+            "type"                : "pc",
+            "name"                : "pc7",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l13",
+                    "ipv4_addrs" : ["10.0.0.27/24"],
+                    "ipv6_addrs" : ["fc00:9::21/64"],
+                    "mac"        : "42:00:aa:00:00:14"
+                }
+            }
+        },
+        "n13" : {
+            "type"                : "pc",
+            "name"                : "policy_api",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l14",
+                    "ipv4_addrs" : ["10.0.2.24/24"],
+                    "ipv6_addrs" : ["fc00:3::25/64"],
+                    "mac"        : "42:00:aa:00:00:15"
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l6",
+                    "ipv4_addrs" : ["192.168.100.200/24"],
+                    "ipv6_addrs" : ["fc00:4::21/64"],
+                    "mac"        : "42:00:aa:00:00:05"
+                }
+            },
+            "custom_image"        : "imunes/sdn:policy"
+        },
+        "n7"  : {
             "type"      : "ext",
             "name"      : "ext1",
             "nat_iface" : "enp1s0",
@@ -242,59 +418,70 @@
                     "type"       : "phys",
                     "name"       : "ext0",
                     "link"       : "l6",
-                    "ipv4_addrs" : ["10.0.1.20/24"],
+                    "ipv4_addrs" : ["192.168.100.24/24"],
                     "ipv6_addrs" : ["fc00:4::20/64"],
-                    "mac"        : "42:00:aa:99:50:00"
-                }
-            }
-        },
-        "n8" : {
-            "type"      : "ext",
-            "name"      : "ext2",
-            "nat_iface" : "enp1s0",
-            "ifaces"    : {
-                "ifc0" : {
-                    "type"       : "phys",
-                    "name"       : "ext0",
-                    "link"       : "l7",
-                    "ipv4_addrs" : ["10.0.3.20/24"],
-                    "ipv6_addrs" : ["fc00:6::20/64"],
-                    "mac"        : "42:00:aa:16:f0:00"
+                    "mac"        : "42:00:aa:f3:9c:00"
                 }
             }
         }
     },
     "links"   : {
-        "l0" : {
-            "peers"        : "n0 n2",
-            "peers_ifaces" : "ifc1 ifc1"
-        },
-        "l1" : {
-            "peers"        : "n2 n1",
-            "peers_ifaces" : "ifc2 ifc1"
-        },
-        "l5" : {
-            "peers"        : "n2 n6",
-            "peers_ifaces" : "ifc4 ifc1"
-        },
-        "l2" : {
+        "l2"  : {
             "peers"        : "n5 n3",
             "peers_ifaces" : "ifc0 ifc1"
         },
-        "l3" : {
-            "peers"        : "n5 n2",
-            "peers_ifaces" : "ifc1 ifc3"
-        },
-        "l4" : {
+        "l4"  : {
             "peers"        : "n5 n4",
             "peers_ifaces" : "ifc2 ifc1"
         },
-        "l6" : {
-            "peers"        : "n7 n3",
-            "peers_ifaces" : "ifc0 ifc2"
+        "l0"  : {
+            "peers"        : "n5 n2",
+            "peers_ifaces" : "ifc1 ifc1"
         },
-        "l7" : {
-            "peers"        : "n8 n4",
+        "l1"  : {
+            "peers"        : "n5 n9",
+            "peers_ifaces" : "ifc3 ifc1"
+        },
+        "l3"  : {
+            "peers"        : "n5 n10",
+            "peers_ifaces" : "ifc4 ifc1"
+        },
+        "l5"  : {
+            "peers"        : "n2 n9",
+            "peers_ifaces" : "ifc2 ifc2",
+            "direct"       : "1"
+        },
+        "l8"  : {
+            "peers"        : "n9 n10",
+            "peers_ifaces" : "ifc3 ifc2",
+            "direct"       : "1"
+        },
+        "l9"  : {
+            "peers"        : "n2 n0",
+            "peers_ifaces" : "ifc3 ifc1"
+        },
+        "l10" : {
+            "peers"        : "n2 n1",
+            "peers_ifaces" : "ifc4 ifc1"
+        },
+        "l13" : {
+            "peers"        : "n10 n12",
+            "peers_ifaces" : "ifc3 ifc1"
+        },
+        "l11" : {
+            "peers"        : "n2 n6",
+            "peers_ifaces" : "ifc5 ifc1"
+        },
+        "l12" : {
+            "peers"        : "n9 n11",
+            "peers_ifaces" : "ifc4 ifc1"
+        },
+        "l14" : {
+            "peers"        : "n13 n5",
+            "peers_ifaces" : "ifc1 ifc5"
+        },
+        "l6"  : {
+            "peers"        : "n7 n13",
             "peers_ifaces" : "ifc0 ifc2"
         }
     },
@@ -305,85 +492,127 @@
             }
         },
         "links"    : {
-            "l0" : {
-                "peers" : "n0 n2"
-            },
-            "l1" : {
-                "peers" : "n2 n1"
-            },
-            "l5" : {
-                "peers" : "n2 n6"
-            },
-            "l2" : {
+            "l2"  : {
                 "peers" : "n5 n3"
             },
-            "l3" : {
-                "peers" : "n5 n2"
-            },
-            "l4" : {
+            "l4"  : {
                 "peers" : "n5 n4"
             },
-            "l6" : {
-                "peers" : "n7 n3"
+            "l0"  : {
+                "peers" : "n5 n2"
             },
-            "l7" : {
-                "peers" : "n8 n4"
+            "l1"  : {
+                "peers" : "n5 n9"
+            },
+            "l3"  : {
+                "peers" : "n5 n10"
+            },
+            "l5"  : {
+                "peers" : "n2 n9"
+            },
+            "l8"  : {
+                "peers" : "n9 n10"
+            },
+            "l9"  : {
+                "peers" : "n2 n0"
+            },
+            "l10" : {
+                "peers" : "n2 n1"
+            },
+            "l13" : {
+                "peers" : "n10 n12"
+            },
+            "l11" : {
+                "peers" : "n2 n6"
+            },
+            "l12" : {
+                "peers" : "n9 n11"
+            },
+            "l14" : {
+                "peers" : "n13 n5"
+            },
+            "l6"  : {
+                "peers" : "n7 n13"
             }
         },
         "nodes"    : {
-            "n0" : {
+            "n0"  : {
                 "label"       : "pc1",
                 "canvas"      : "c0",
-                "iconcoords"  : "96 504",
-                "labelcoords" : "96 535"
+                "iconcoords"  : "48 576",
+                "labelcoords" : "48 607"
             },
-            "n1" : {
+            "n1"  : {
                 "label"       : "pc2",
                 "canvas"      : "c0",
-                "iconcoords"  : "336 528",
-                "labelcoords" : "336 559"
+                "iconcoords"  : "216 576",
+                "labelcoords" : "216 607"
             },
-            "n2" : {
-                "label"       : "sdn_switch",
+            "n2"  : {
+                "label"       : "sdn_sw1",
                 "canvas"      : "c0",
-                "iconcoords"  : "384 288",
-                "labelcoords" : "384 319"
+                "iconcoords"  : "144 312",
+                "labelcoords" : "144 343"
             },
-            "n3" : {
+            "n3"  : {
                 "label"       : "sdn_controller",
                 "canvas"      : "c0",
-                "iconcoords"  : "144 216",
-                "labelcoords" : "144 247"
+                "iconcoords"  : "120 120",
+                "labelcoords" : "120 151"
             },
-            "n6" : {
+            "n6"  : {
                 "label"       : "pc3",
                 "canvas"      : "c0",
-                "iconcoords"  : "528 504",
-                "labelcoords" : "528 535"
+                "iconcoords"  : "360 576",
+                "labelcoords" : "360 607"
             },
-            "n4" : {
+            "n4"  : {
                 "label"       : "hostapd",
                 "canvas"      : "c0",
-                "iconcoords"  : "624 240",
-                "labelcoords" : "629 277"
+                "iconcoords"  : "432 48",
+                "labelcoords" : "437 85"
             },
-            "n5" : {
+            "n5"  : {
                 "label"       : "switch1",
                 "canvas"      : "c0",
-                "iconcoords"  : "408 144",
-                "labelcoords" : "408 167"
+                "iconcoords"  : "384 240",
+                "labelcoords" : "384 263"
             },
-            "n7" : {
+            "n9"  : {
+                "label"       : "sdn_sw2",
+                "canvas"      : "c0",
+                "iconcoords"  : "432 360",
+                "labelcoords" : "432 391"
+            },
+            "n10" : {
+                "label"       : "sdn_sw3",
+                "canvas"      : "c0",
+                "iconcoords"  : "696 336",
+                "labelcoords" : "696 367"
+            },
+            "n11" : {
+                "label"       : "pc6",
+                "canvas"      : "c0",
+                "iconcoords"  : "552 552",
+                "labelcoords" : "552 583"
+            },
+            "n12" : {
+                "label"       : "pc7",
+                "canvas"      : "c0",
+                "iconcoords"  : "816 552",
+                "labelcoords" : "823 578"
+            },
+            "n13" : {
+                "label"       : "policy_api",
+                "canvas"      : "c0",
+                "iconcoords"  : "696 168",
+                "labelcoords" : "696 199"
+            },
+            "n7"  : {
                 "label"       : "ext1",
                 "canvas"      : "c0",
-                "iconcoords"  : "96 48",
-                "labelcoords" : "96 85"
-            },
-            "n8" : {
-                "label"       : "ext2",
-                "canvas"      : "c0",
-                "iconcoords"  : "720 72",
-                "labelcoords" : "720 109"
+                "iconcoords"  : "840 360",
+                "labelcoords" : "840 397"
             }
         }
     }

@@ -1,0 +1,12 @@
+FROM imunes/template
+
+# Install Open vSwitch
+RUN apt-get update && apt-get install -y \
+    openvswitch-switch openvswitch-common \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy switch script
+COPY scripts/switch.sh /root/switch.sh
+RUN chmod +x /root/switch.sh
+
+WORKDIR /root

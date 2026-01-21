@@ -1,14 +1,20 @@
 #!/bin/sh
+
+# Usage: ./script.sh 1,2,3
+
+INTERFACES=$1  # comma-separated list like "1,2,3"
+
 service openvswitch-switch start
 ovs-vsctl add-br br0
-ovs-vsctl add-port br0 eth1
-# ovs-vsctl add-port br0 eth2
-# ovs-vsctl add-port br0 eth3
-# .
-# .
-# .
-# ovs-vsctl add-port br0 ethN
+
+# Add ports dynamically
+IFS=','  # split on comma
+for i in $INTERFACES; do
+    i=$(echo $i | xargs)  # trim whitespace
+    ovs-vsctl add-port br0 eth$i
+done
+
 ovs-vsctl set bridge br0 protocols=OpenFlow13
 ovs-vsctl set bridge br0 other-config:disable-in-band=true
-ovs-vsctl set-controller br0 tcp:10.0.250.10:6633
+ovs-vsctl set-controller br0 tcp:10.0.2.21:6633
 ip link set br0 up

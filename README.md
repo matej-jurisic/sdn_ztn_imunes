@@ -1,110 +1,69 @@
-# Diplomski projekt 2025-2026
+# SDN Zero Trust Network (ZTN) s IMUNES-om
 
-## Upute za pokretanje
+Ovaj projekt implementira **Zero Trust Network (ZTN)** arhitekturu unutar **IMUNES** mrežnog emulatora koristeći **SDN (Software-Defined Networking)** principe. Sustav se temelji na dinamičkom upravljanju mrežnim poltikama i autorizaciji korisnika putem Ryu kontrolera i postavljanjem prava Policy dashboarda.
 
-- dohvatiti [switch_discovery.imn](switch_discovery.imn) IMUNES topologiju
-- dohvatiti [switch.sh](./scripts/switch.sh) i [newHopeDiscoveryController.py](./scripts/newHopeDiscoveryController.py) iz scripts foldera
+## Instalacija i Setup
 
-Najprije je potrebno kreirati docker image s potrebnom verzijom Pythona i paketima.
-
-Pokrenuti Docker container:
+Prije pokretanja eksperimenta u IMUNES-u, potrebno je izgraditi Docker slike za specifične mrežne entitete. Pokrenite sljedeće naredbe u korijenskom direktoriju projekta:
 
 ```bash
-vroot="imunes/template"
-ULIMITS="--ulimit nofile=10240:10240 --ulimit nproc=65356:65536"
-did=`docker run --detach --tty --net='bridge' $ULIMITS $vroot`
-docker exec -it $did sh
+sudo docker build -f Dockerfile.controller -t imunes/sdn:controller .
+sudo docker build -f Dockerfile.hostapd -t imunes/sdn:hostapd .
+sudo docker build -f Dockerfile.openvs -t imunes/sdn:openvs .
+sudo docker build -f Dockerfile.policy -t imunes/sdn:policy .
+
 ```
 
-NAPOMENA! Ovo se razlikuje od dosadašnjih zato što je dodan libbz2-dev.
+### Konfiguracija Policy Node-a
 
-Zatim unutar containera instalirati potrebne pakete i Python:
+Kako biste pristupili **Frontend sučelju Policy Managera** s vašeg lokalnog računala, potrebno je:
+
+1. Dodijeliti IP adresu `policy` čvoru koja je rutabilna s vašeg host sustava.
+2. Osigurati mrežnu povezanost između Docker kontejnera i lokalnog sučelja.
+
+---
+
+## Pokretanje sustava
+
+Nakon što su Docker slike izgrađene i eksperiment je pokrenut u IMUNES-u, slijedite ove korake:
+
+### 1. Pokretanje SDN Kontrolera
+
+Na čvoru `sdn_controller`, potrebno je aktivirati Python virtualno okruženje i pokrenuti Ryu aplikaciju:
 
 ```bash
-apt update
-apt upgrade
-apt-get install libssl-dev libffi-dev zlib1g-dev libbz2-dev build-essential wget openvswitch-switch openvswitch-common
+source ryu-env/bin/activate
+ryu-manager main.py
 
-wget https://www.python.org/ftp/python/3.9.18/Python-3.9.18.tgz
-tar -xf Python-3.9.18.tgz
-cd Python-3.9.18
-./configure --enable-optimizations --with-ensurepip=install
-make -j$(nproc)
-make altinstall
-
-cd ..
-rm /Python-3.9.18.tgz
-rm -fr Python-3.9.18
-
-pip3.9 install "ryu==4.34" "eventlet==0.30.2" "greenlet==2.0.2" "setuptools==57.5.0"
-
-exit
 ```
 
-Zatim pronaći container ID pomoću:
+### 2. Simulacija Autentifikacije (Hostapd)
+
+`hostapd` čvor služi za simulaciju prijave korisnika. Za testiranje sustava, možete ručno upisivati logove u testnu datoteku:
 
 ```bash
-docker ps -a
+echo "2026-01-20T21:53:54.293347+00:00 hostapd hostapd: eth2: STA 42:00:aa:00:00:0c IEEE 802.1X: old identity 'matej@example.com' updated with User-Name from Access-Accept 'matej@example.com'" >> test_syslog.log
+
 ```
 
-Dodati switch.sh skriptu za pokretanje Open vSwitcha u container:
+*Ova naredba simulira uspješnu IEEE 802.1X autentifikaciju korisnika `matej@example.com`.*
 
-```bash
-docker cp path/to/switch.sh container_id:/
-```
+---
 
-Dodati newHopeDiscoveryController.py u container:
+## Arhitektura čvorova
 
-```bash
-docker cp path/to/newHopeDiscoveryController.py container_id:/
-```
+| Čvor | Opis |
+| --- | --- |
+| **Controller** | Centralni mozak (Ryu) koji upravlja protokom prometa na temelju identiteta. |
+| **Hostapd** | Simulira pristupnu točku i logira autentifikacijske događaje. |
+| **OpenVS** | Open vSwitch koji vrši prosljeđivanje paketa prema instrukcijama kontrolera. |
+| **Policy** | Upravljački čvor za definiranje sigurnosnih pravila (s web sučeljem). |
 
-Alternativna dodavanju datoteka direktno u container je korištenje hcp naredbe.
+---
 
-Spremiti novi Docker image:
+## Napomene
 
-```bash
-docker commit container_id imunes/template:sdn
-```
+* Open vSwitch čvorovi moraju biti povezani "direct" linkovima.
+* Logovi na `hostapd` čvoru moraju biti u točnom formatu kako bi ih parser unutar kontrolera mogao pročitati.
 
-Pokrenuti switch_discovery.imn:
-
-```bash
-imunes switch_discovery.imn
-```
-
-switch_discovery.imn:
-![image caption](switch_discovery_topo.png)
-!!NAPOMENA!! Kako bi link discovery radio potrebno je linkove između switcheva označiti kao **direct link**.
-
-Pokrenuti eksperiment.
-
-Na sdn_sw1 i sdn_sw3:
-
-```bash
-chmod +x switch.sh
-./switch.sh
-```
-
-Na sdn_sw2 treba odkomentirati liniju za dodavanje eth2 sučelja u br0 i pokrenuti skriptu.
-
-Na sdn_controller:
-
-```bash
-ryu-manager newHopeDiscoveryController.py
-```
-- zbog filtriranja po izvorišnoj IP adresi (dozvoljene adrese su 10.0.0.1 i 10.0.0.2), sada bi komunikacija između pc1 i pc2 trebala raditi, a između pc1 i pc3, te pc2 i pc3 ne
-
-### SDN manager API
-- Potrebno imati dotnet 9 SDK
-- u folderu SdnAuthServer pokrenuti
-```
-dotnet restore
-dotnet build
-dotnet run --urls "http://0.0.0.0:5194" --project SdnAuthServer.API/
-```
-- Opcionalno pokrenuti UI klijent u folderu SdnAuthClient
-```
-npm install
-npm run dev
-```
+---

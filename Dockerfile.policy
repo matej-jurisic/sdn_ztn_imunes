@@ -1,0 +1,40 @@
+# --- Stage 1: Build .NET Backend ---
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build-backend
+WORKDIR /src
+COPY ["SdnAuthServer/SdnAuthServer.API/SdnAuthServer.API.csproj", "SdnAuthServer.API/"]
+COPY ["SdnAuthServer/SdnAuthServer.Model/SdnAuthServer.Model.csproj", "SdnAuthServer.Model/"]
+COPY ["SdnAuthServer/SdnAuthServer.Domain/SdnAuthServer.Domain.csproj", "SdnAuthServer.Domain/"]
+RUN dotnet restore "SdnAuthServer.API/SdnAuthServer.API.csproj"
+COPY SdnAuthServer/ . 
+WORKDIR "/src/SdnAuthServer.API"
+RUN dotnet publish "SdnAuthServer.API.csproj" -c Release -o /app/publish
+
+# --- Stage 2: Final (IMUNES + .NET + Node) ---
+FROM imunes/template
+
+# Install .NET Runtime & Node.js
+RUN apt-get update && apt-get install -y wget curl \
+    && wget https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb -O packages-microsoft-prod.deb \
+    && dpkg -i packages-microsoft-prod.deb \
+    && rm packages-microsoft-prod.deb \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get update && apt-get install -y aspnetcore-runtime-9.0 nodejs iproute2 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Setup Backend
+WORKDIR /app
+COPY --from=build-backend /app/publish .
+
+# Setup Frontend (Fast way: just copy source and install)
+WORKDIR /app/client
+COPY SdnAuthClient/package*.json ./
+RUN npm install
+COPY SdnAuthClient/ .
+
+# Expose ports for both
+EXPOSE 8080 5173
+
+ENV ASPNETCORE_URLS=http://+:8080
+
+# Start both: .NET in background, React in foreground
+ENTRYPOINT dotnet /app/SdnAuthServer.API.dll & npm run dev --prefix /app/client -- --host 0.0.0.0

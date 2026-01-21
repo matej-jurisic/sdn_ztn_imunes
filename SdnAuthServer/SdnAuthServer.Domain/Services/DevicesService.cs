@@ -41,9 +41,22 @@ namespace SdnAuthServer.Domain.Services
             
             var existingDevice = await context.Devices.FirstOrDefaultAsync(x => x.Mac == request.Mac);
 
+            if (user == null)
+            {
+                User newUser = new()
+                {
+                    Name = request.User,
+                };
+                
+                await context.Users.AddAsync(newUser);
+                await context.SaveChangesAsync();
+                
+                user = newUser;
+            }
+            
             if (existingDevice != null)
             {
-                existingDevice.UserId = user?.Id;
+                existingDevice.UserId = user.Id;
                 await context.SaveChangesAsync();
                 return Result.Success("Device user updated.");
             }
@@ -51,7 +64,7 @@ namespace SdnAuthServer.Domain.Services
             var device = new Device
             {
                 Mac = request.Mac,
-                UserId = user?.Id,
+                UserId = user.Id,
             };
 
             await context.Devices.AddAsync(device);

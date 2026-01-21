@@ -29,7 +29,7 @@ import type { Resource, ResourceType } from "./types/Resource";
 import type { DataResult, Result } from "./types/Result";
 import type { User } from "./types/User";
 
-export const API_BASE = "http://localhost:5000/api";
+export const API_BASE = "http://192.168.100.200:8080/api";
 
 const resourceTypeLabels: Record<ResourceType, string> = {
     Host: "Host",
@@ -241,7 +241,7 @@ function App() {
     const checkPolicy = async () => {
         try {
             const response = await fetch(
-                `${API_BASE}/policies/check?fromIP=${checkIPs.fromIP}&toIP=${checkIPs.toIP}`
+                `${API_BASE}/policies/check?fromMac=${checkIPs.fromIP}&toMac=${checkIPs.toIP}`
             );
             const result: DataResult<{ action: string }> =
                 await response.json();
@@ -593,16 +593,14 @@ function App() {
             >
                 <Stack>
                     <TextInput
-                        label="From IP"
-                        placeholder="192.168.1.100"
+                        label="From MAC"
                         value={checkIPs.fromIP}
                         onChange={(e) =>
                             setCheckIPs({ ...checkIPs, fromIP: e.target.value })
                         }
                     />
                     <TextInput
-                        label="To IP"
-                        placeholder="192.168.1.200"
+                        label="To MAC"
                         value={checkIPs.toIP}
                         onChange={(e) =>
                             setCheckIPs({ ...checkIPs, toIP: e.target.value })

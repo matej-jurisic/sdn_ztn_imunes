@@ -5,7 +5,7 @@ import requests
 import sys
 from datetime import datetime
 
-POLICY_API_URL = "http://172.18.0.1:5000/api/devices/login"
+POLICY_API_URL = "http://10.0.2.24:8080/api/devices/login"
 SYSLOG_FILE = "test_syslog.log"
 
 
@@ -66,7 +66,7 @@ def monitor_syslog():
     )
 
     for line in process.stdout:
-        if "wifi-auth" not in line.lower():
+        if "hostapd" not in line.lower() or "access-accept" not in line.lower():
             continue
 
         parsed = parse_wifi_auth_event(line)
