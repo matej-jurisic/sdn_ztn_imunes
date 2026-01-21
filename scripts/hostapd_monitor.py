@@ -35,17 +35,22 @@ def send_to_policy_api(user, client_mac):
 def parse_wifi_auth_event(line):
     """
     Example:
-    wifi-auth[9999]: user=matej@example.com mac=42:00:aa:00:00:09 auth=success
+    2026-01-20T21:53:54.293347+00:00 hostapd hostapd: eth2:
+    STA 42:00:aa:00:00:03 IEEE 802.1X:
+    old identity 'testuser' updated with User-Name from Access-Accept 'testuser'
     """
     match = re.search(
-        r'user=([^\s]+)\s+mac=([0-9a-fA-F:]{17})\s+auth=success',
+        r'STA\s+([0-9a-fA-F:]{17}).*Access-Accept\s+\'([^\']+)\'',
         line
     )
 
     if match:
-        return match.group(1), match.group(2)
+        mac = match.group(1)
+        user = match.group(2)
+        return user, mac
 
     return None
+
 
 
 def monitor_syslog():
