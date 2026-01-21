@@ -59,6 +59,9 @@
             "l5" : {
                 "peers" : "n2 n3"
             }
+        },
+        "options"  : {
+            "zoom" : "1.25"
         }
     },
     "nodes"   : {
@@ -234,7 +237,8 @@
         },
         "l1" : {
             "peers"        : "n6 n1",
-            "peers_ifaces" : "ifc1 ifc1"
+            "peers_ifaces" : "ifc1 ifc1",
+            "direct"       : "0"
         },
         "l2" : {
             "peers"        : "n6 n2",
@@ -246,11 +250,13 @@
         },
         "l4" : {
             "peers"        : "n1 n2",
-            "peers_ifaces" : "ifc2 ifc2"
+            "peers_ifaces" : "ifc2 ifc2",
+            "direct"       : "1"
         },
         "l5" : {
             "peers"        : "n2 n3",
-            "peers_ifaces" : "ifc3 ifc2"
+            "peers_ifaces" : "ifc3 ifc2",
+            "direct"       : "1"
         }
     }
 }

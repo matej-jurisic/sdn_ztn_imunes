@@ -53,7 +53,7 @@ Dodati switch.sh skriptu za pokretanje Open vSwitcha u container:
 docker cp path/to/switch.sh container_id:/
 ```
 
-Dodati simple_controller.py u container:
+Dodati newHopeDiscoveryController.py u container:
 
 ```bash
 docker cp path/to/newHopeDiscoveryController.py container_id:/
@@ -67,28 +67,29 @@ Spremiti novi Docker image:
 docker commit container_id imunes/template:sdn
 ```
 
-Pokrenuti simple_sdn.imn:
+Pokrenuti switch_discovery.imn:
 
 ```bash
 imunes switch_discovery.imn
 ```
 
+switch_discovery.imn:
+![image caption](switch_discovery_topo.png)
+!!NAPOMENA!! Kako bi link discovery radio potrebno je linkove između switcheva označiti kao **direct link**.
+
 Pokrenuti eksperiment.
 
-Na sdn_switch:
+Na sdn_sw1 i sdn_sw3:
 
 ```bash
 chmod +x switch.sh
 ./switch.sh
 ```
 
+Na sdn_sw2 treba odkomentirati liniju za dodavanje eth2 sučelja u br0 i pokrenuti skriptu.
+
 Na sdn_controller:
 
 ```bash
-python3.9 -m venv ryu-env
-source ryu-env/bin/activate
 ryu-manager newHopeDiscoveryController.py
 ```
-
-PROBLEM: Zbog nepoznatih razloga link discovery ne radi. LLDP paketi se šalju ali ne dolaze do controllera.
-	
