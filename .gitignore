@@ -1,0 +1,89 @@
+# ========================
+# OS / Editor
+# ========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
+
+# ========================
+# Node / React / Vite
+# ========================
+node_modules/
+.pnp
+.pnp.js
+
+dist/
+build/
+.cache/
+.vite/
+
+.env
+.env.local
+.env.*.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+*.tsbuildinfo
+
+# ========================
+# ASP.NET Core
+# ========================
+bin/
+obj/
+out/
+**/bin/
+**/obj/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+appsettings.Development.json
+appsettings.Local.json
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+
+.venv/
+venv/
+ryu-env/
+
+pip-wheel-metadata/
+.eggs/
+*.egg-info/
+
+.pytest_cache/
+.coverage
+coverage.xml
+
+# ========================
+# Databases
+# ========================
+*.db
+*.sqlite
+*.sqlite3
+
+# ========================
+# Logs
+# ========================
+*.log
+
+# ========================
+# Docker
+# ========================
+*.tar
+docker-compose.override.yml
