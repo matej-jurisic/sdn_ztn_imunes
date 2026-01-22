@@ -19,7 +19,7 @@ namespace SdnAuthServer.Model.DTOs.Devices
         public static DeviceDto ToDto(this Device device) => new()
         {
             Id = device.Id,
-            IP = device.IP,
+            IP = device.Ip,
             Mac = device.Mac,
             User = device.User?.ToDto(),
             Resources = [.. device.DeviceResources.Select(x => x.Resource.ToDto())]

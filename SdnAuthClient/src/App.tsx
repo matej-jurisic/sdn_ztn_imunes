@@ -57,6 +57,7 @@ function App() {
     const [newUser, setNewUser] = useState({ name: "", role: "" });
     const [newDevice, setNewDevice] = useState({
         mac: "",
+        ip: "",
         userId: null as number | null,
     });
     const [newResource, setNewResource] = useState({
@@ -164,7 +165,7 @@ function App() {
             const result: Result = await response.json();
             if (result.isSuccess) {
                 setDeviceModalOpen(false);
-                setNewDevice({ mac: "", userId: null });
+                setNewDevice({ mac: "", userId: null, ip: "" });
                 loadDevices();
             }
         } catch (error) {
@@ -254,371 +255,381 @@ function App() {
     };
 
     return (
-        <Container size="xl" py="xl">
-            <Group justify="space-between">
-                <Title order={1} mb="xl">
-                    SDN Auth Server Manager
-                </Title>
-                <Button
-                    variant="outline"
-                    leftSection={<IconAlertCircle size={16} />}
-                    onClick={() => setCheckModalOpen(true)}
+        <>
+            <Container size="xl" py="xl">
+                <Group justify="space-between">
+                    <Title order={1} mb="xl">
+                        SDN Auth Server Manager
+                    </Title>
+                    <Button
+                        variant="outline"
+                        leftSection={<IconAlertCircle size={16} />}
+                        onClick={() => setCheckModalOpen(true)}
+                    >
+                        Check Policy
+                    </Button>
+                </Group>
+                <Tabs
+                    value={activeTab}
+                    onChange={(val) => setActiveTab(val || "users")}
                 >
-                    Check Policy
-                </Button>
-            </Group>
-            <Tabs
-                value={activeTab}
-                onChange={(val) => setActiveTab(val || "users")}
-            >
-                <Tabs.List>
-                    <Tabs.Tab
-                        value="users"
-                        leftSection={<IconUsers size={16} />}
-                    >
-                        Users
-                    </Tabs.Tab>
-                    <Tabs.Tab
-                        value="devices"
-                        leftSection={<IconDevices size={16} />}
-                    >
-                        Devices
-                    </Tabs.Tab>
-                    <Tabs.Tab
-                        value="resources"
-                        leftSection={<IconFolder size={16} />}
-                    >
-                        Resources
-                    </Tabs.Tab>
-                    <Tabs.Tab
-                        value="policies"
-                        leftSection={<IconShield size={16} />}
-                    >
-                        Policies
-                    </Tabs.Tab>
-                </Tabs.List>
-
-                <Tabs.Panel value="users" pt="md">
-                    <Users setUserModalOpen={setUserModalOpen} users={users} />
-                </Tabs.Panel>
-
-                <Tabs.Panel value="devices" pt="md">
-                    <Devices
-                        setAssignDeviceModalOpen={setAssignDeviceModalOpen}
-                        setDeviceModalOpen={setDeviceModalOpen}
-                        devices={devices}
-                    />
-                </Tabs.Panel>
-
-                <Tabs.Panel value="resources" pt="md">
-                    <Resources
-                        resourceTypeLabels={resourceTypeLabels}
-                        resources={resources}
-                        setResourceModalOpen={setResourceModalOpen}
-                    />
-                </Tabs.Panel>
-
-                <Tabs.Panel value="policies" pt="md">
-                    <Policies
-                        refreshPolicies={loadPolicies}
-                        policies={policies}
-                        resourceTypeLabels={resourceTypeLabels}
-                        setPolicyModalOpen={setPolicyModalOpen}
-                    />
-                </Tabs.Panel>
-            </Tabs>
-
-            {/* Create User Modal */}
-            <Modal
-                opened={userModalOpen}
-                onClose={() => setUserModalOpen(false)}
-                title="Create New User"
-            >
-                <Stack>
-                    <TextInput
-                        label="Name"
-                        placeholder="John Doe"
-                        value={newUser.name}
-                        onChange={(e) =>
-                            setNewUser({ ...newUser, name: e.target.value })
-                        }
-                    />
-                    <TextInput
-                        label="Role"
-                        placeholder="admin, user, guest"
-                        value={newUser.role}
-                        onChange={(e) =>
-                            setNewUser({ ...newUser, role: e.target.value })
-                        }
-                    />
-                    <Button onClick={createUser}>Create User</Button>
-                </Stack>
-            </Modal>
-
-            {/* Create Device Modal */}
-            <Modal
-                opened={deviceModalOpen}
-                onClose={() => setDeviceModalOpen(false)}
-                title="Create New Device"
-            >
-                <Stack>
-                    <TextInput
-                        label="MAC"
-                        placeholder="42:00:aa:00:00:09"
-                        value={newDevice.mac}
-                        onChange={(e) =>
-                            setNewDevice({ ...newDevice, mac: e.target.value })
-                        }
-                    />
-                    <Select
-                        label="Owner (Optional)"
-                        placeholder="Select user"
-                        data={users.map((u) => ({
-                            value: u.id.toString(),
-                            label: u.name,
-                        }))}
-                        value={newDevice.userId?.toString()}
-                        onChange={(val) =>
-                            setNewDevice({
-                                ...newDevice,
-                                userId: val ? parseInt(val) : null,
-                            })
-                        }
-                        clearable
-                    />
-                    <Button onClick={createDevice}>Create Device</Button>
-                </Stack>
-            </Modal>
-
-            {/* Create Resource Modal */}
-            <Modal
-                opened={resourceModalOpen}
-                onClose={() => setResourceModalOpen(false)}
-                title="Create New Resource"
-            >
-                <Stack>
-                    <TextInput
-                        label="Name"
-                        placeholder="Production Database"
-                        value={newResource.name}
-                        onChange={(e) =>
-                            setNewResource({
-                                ...newResource,
-                                name: e.target.value,
-                            })
-                        }
-                    />
-                    <Select
-                        label="Type"
-                        data={[
-                            { value: "Host", label: "Host" },
-                            { value: "Subnet", label: "Subnet" },
-                            { value: "VLAN", label: "VLAN" },
-                            { value: "Application", label: "Application" },
-                        ]}
-                        value={newResource.type}
-                        onChange={(val) =>
-                            setNewResource({
-                                ...newResource,
-                                type: (val || "Host") as ResourceType,
-                            })
-                        }
-                    />
-                    <TextInput
-                        label="Address"
-                        placeholder="192.168.1.100 or db.example.com"
-                        value={newResource.address}
-                        onChange={(e) =>
-                            setNewResource({
-                                ...newResource,
-                                address: e.target.value,
-                            })
-                        }
-                    />
-                    <TextInput
-                        label="Protocol"
-                        placeholder="TCP, HTTP, HTTPS"
-                        value={newResource.protocol}
-                        onChange={(e) =>
-                            setNewResource({
-                                ...newResource,
-                                protocol: e.target.value,
-                            })
-                        }
-                    />
-                    <TextInput
-                        label="Port"
-                        placeholder="3306, 80, 443"
-                        value={newResource.port}
-                        onChange={(e) =>
-                            setNewResource({
-                                ...newResource,
-                                port: e.target.value,
-                            })
-                        }
-                    />
-                    <TextInput
-                        label="Description"
-                        placeholder="Main production database"
-                        value={newResource.description}
-                        onChange={(e) =>
-                            setNewResource({
-                                ...newResource,
-                                description: e.target.value,
-                            })
-                        }
-                    />
-                    <Button onClick={createResource}>Create Resource</Button>
-                </Stack>
-            </Modal>
-
-            {/* Create Policy Modal */}
-            <Modal
-                opened={policyModalOpen}
-                onClose={() => setPolicyModalOpen(false)}
-                title="Create New Policy"
-            >
-                <Stack>
-                    <Select
-                        label="From User"
-                        placeholder="Select user"
-                        data={users.map((u) => ({
-                            value: u.id.toString(),
-                            label: `${u.name} (${u.role})`,
-                        }))}
-                        value={newPolicy.fromUserId?.toString()}
-                        onChange={(val) =>
-                            setNewPolicy({
-                                ...newPolicy,
-                                fromUserId: val ? parseInt(val) : null,
-                            })
-                        }
-                        required
-                    />
-                    <Select
-                        label="To Resource"
-                        placeholder="Select resource"
-                        data={resources.map((r) => ({
-                            value: r.id.toString(),
-                            label: `${r.name} - ${r.address}`,
-                        }))}
-                        value={newPolicy.toResourceId?.toString()}
-                        onChange={(val) =>
-                            setNewPolicy({
-                                ...newPolicy,
-                                toResourceId: val ? parseInt(val) : null,
-                            })
-                        }
-                        required
-                    />
-                    <Select
-                        label="Action"
-                        data={[
-                            { value: "allow", label: "Allow" },
-                            { value: "deny", label: "Deny" },
-                        ]}
-                        value={newPolicy.action}
-                        onChange={(val) =>
-                            setNewPolicy({
-                                ...newPolicy,
-                                action: val || "allow",
-                            })
-                        }
-                    />
-                    <NumberInput
-                        label="Priority"
-                        value={newPolicy.priority}
-                        onChange={(val) =>
-                            setNewPolicy({
-                                ...newPolicy,
-                                priority: val as number,
-                            })
-                        }
-                    />
-                    <Button onClick={createPolicy}>Create Policy</Button>
-                </Stack>
-            </Modal>
-
-            {/* Assign Device to Resource Modal */}
-            <Modal
-                opened={assignDeviceModalOpen}
-                onClose={() => setAssignDeviceModalOpen(false)}
-                title="Assign Device to Resource"
-            >
-                <Stack>
-                    <Select
-                        label="Device"
-                        placeholder="Select device"
-                        data={devices.map((d) => ({
-                            value: d.id.toString(),
-                            label: `${d.mac} (${d.user?.name || "Unassigned"})`,
-                        }))}
-                        value={deviceAssignment.deviceId?.toString()}
-                        onChange={(val) =>
-                            setDeviceAssignment({
-                                ...deviceAssignment,
-                                deviceId: val ? parseInt(val) : null,
-                            })
-                        }
-                        required
-                    />
-                    <Select
-                        label="Resource"
-                        placeholder="Select resource"
-                        data={resources.map((r) => ({
-                            value: r.id.toString(),
-                            label: `${r.name} - ${r.address}`,
-                        }))}
-                        value={deviceAssignment.resourceId?.toString()}
-                        onChange={(val) =>
-                            setDeviceAssignment({
-                                ...deviceAssignment,
-                                resourceId: val ? parseInt(val) : null,
-                            })
-                        }
-                        required
-                    />
-                    <Button onClick={assignDeviceToResource}>Assign</Button>
-                </Stack>
-            </Modal>
-
-            {/* Check Policy Modal */}
-            <Modal
-                opened={checkModalOpen}
-                onClose={() => {
-                    setCheckModalOpen(false);
-                    setCheckResult(null);
-                }}
-                title="Check Policy"
-            >
-                <Stack>
-                    <TextInput
-                        label="From MAC"
-                        value={checkIPs.fromIP}
-                        onChange={(e) =>
-                            setCheckIPs({ ...checkIPs, fromIP: e.target.value })
-                        }
-                    />
-                    <TextInput
-                        label="To MAC"
-                        value={checkIPs.toIP}
-                        onChange={(e) =>
-                            setCheckIPs({ ...checkIPs, toIP: e.target.value })
-                        }
-                    />
-                    <Button onClick={checkPolicy}>Check</Button>
-
-                    {checkResult && (
-                        <Alert
-                            color={checkResult === "allow" ? "green" : "red"}
-                            title="Policy Result"
+                    <Tabs.List>
+                        <Tabs.Tab
+                            value="users"
+                            leftSection={<IconUsers size={16} />}
                         >
-                            Action: <strong>{checkResult.toUpperCase()}</strong>
-                        </Alert>
-                    )}
-                </Stack>
-            </Modal>
-        </Container>
+                            Users
+                        </Tabs.Tab>
+                        <Tabs.Tab
+                            value="devices"
+                            leftSection={<IconDevices size={16} />}
+                        >
+                            Devices
+                        </Tabs.Tab>
+                        <Tabs.Tab
+                            value="resources"
+                            leftSection={<IconFolder size={16} />}
+                        >
+                            Resources
+                        </Tabs.Tab>
+                        <Tabs.Tab
+                            value="policies"
+                            leftSection={<IconShield size={16} />}
+                        >
+                            Policies
+                        </Tabs.Tab>
+                    </Tabs.List>
+
+                    <Tabs.Panel value="users" pt="md">
+                        <Users setUserModalOpen={setUserModalOpen} users={users} />
+                    </Tabs.Panel>
+
+                    <Tabs.Panel value="devices" pt="md">
+                        <Devices
+                            setAssignDeviceModalOpen={setAssignDeviceModalOpen}
+                            setDeviceModalOpen={setDeviceModalOpen}
+                            devices={devices}
+                        />
+                    </Tabs.Panel>
+
+                    <Tabs.Panel value="resources" pt="md">
+                        <Resources
+                            resourceTypeLabels={resourceTypeLabels}
+                            resources={resources}
+                            setResourceModalOpen={setResourceModalOpen}
+                        />
+                    </Tabs.Panel>
+
+                    <Tabs.Panel value="policies" pt="md">
+                        <Policies
+                            refreshPolicies={loadPolicies}
+                            policies={policies}
+                            resourceTypeLabels={resourceTypeLabels}
+                            setPolicyModalOpen={setPolicyModalOpen}
+                        />
+                    </Tabs.Panel>
+                </Tabs>
+
+                {/* Create User Modal */}
+                <Modal
+                    opened={userModalOpen}
+                    onClose={() => setUserModalOpen(false)}
+                    title="Create New User"
+                >
+                    <Stack>
+                        <TextInput
+                            label="Name"
+                            placeholder="John Doe"
+                            value={newUser.name}
+                            onChange={(e) =>
+                                setNewUser({ ...newUser, name: e.target.value })
+                            }
+                        />
+                        <TextInput
+                            label="Role"
+                            placeholder="admin, user, guest"
+                            value={newUser.role}
+                            onChange={(e) =>
+                                setNewUser({ ...newUser, role: e.target.value })
+                            }
+                        />
+                        <Button onClick={createUser}>Create User</Button>
+                    </Stack>
+                </Modal>
+
+                {/* Create Device Modal */}
+                <Modal
+                    opened={deviceModalOpen}
+                    onClose={() => setDeviceModalOpen(false)}
+                    title="Create New Device"
+                >
+                    <Stack>
+                        <TextInput
+                            label="IP"
+                            placeholder="192.168.0.1"
+                            value={newDevice.ip}
+                            onChange={(e) =>
+                                setNewDevice({ ...newDevice, ip: e.target.value })
+                            }
+                        />
+                        <TextInput
+                            label="MAC"
+                            placeholder="42:00:aa:00:00:09"
+                            value={newDevice.mac}
+                            onChange={(e) =>
+                                setNewDevice({ ...newDevice, mac: e.target.value })
+                            }
+                        />
+                        <Select
+                            label="Owner (Optional)"
+                            placeholder="Select user"
+                            data={users.map((u) => ({
+                                value: u.id.toString(),
+                                label: u.name,
+                            }))}
+                            value={newDevice.userId?.toString()}
+                            onChange={(val) =>
+                                setNewDevice({
+                                    ...newDevice,
+                                    userId: val ? parseInt(val) : null,
+                                })
+                            }
+                            clearable
+                        />
+                        <Button onClick={createDevice}>Create Device</Button>
+                    </Stack>
+                </Modal>
+
+                {/* Create Resource Modal */}
+                <Modal
+                    opened={resourceModalOpen}
+                    onClose={() => setResourceModalOpen(false)}
+                    title="Create New Resource"
+                >
+                    <Stack>
+                        <TextInput
+                            label="Name"
+                            placeholder="Production Database"
+                            value={newResource.name}
+                            onChange={(e) =>
+                                setNewResource({
+                                    ...newResource,
+                                    name: e.target.value,
+                                })
+                            }
+                        />
+                        <Select
+                            label="Type"
+                            data={[
+                                { value: "Host", label: "Host" },
+                                { value: "Subnet", label: "Subnet" },
+                                { value: "VLAN", label: "VLAN" },
+                                { value: "Application", label: "Application" },
+                            ]}
+                            value={newResource.type}
+                            onChange={(val) =>
+                                setNewResource({
+                                    ...newResource,
+                                    type: (val || "Host") as ResourceType,
+                                })
+                            }
+                        />
+                        <TextInput
+                            label="Address"
+                            placeholder="192.168.1.100 or db.example.com"
+                            value={newResource.address}
+                            onChange={(e) =>
+                                setNewResource({
+                                    ...newResource,
+                                    address: e.target.value,
+                                })
+                            }
+                        />
+                        <TextInput
+                            label="Protocol"
+                            placeholder="TCP, HTTP, HTTPS"
+                            value={newResource.protocol}
+                            onChange={(e) =>
+                                setNewResource({
+                                    ...newResource,
+                                    protocol: e.target.value,
+                                })
+                            }
+                        />
+                        <TextInput
+                            label="Port"
+                            placeholder="3306, 80, 443"
+                            value={newResource.port}
+                            onChange={(e) =>
+                                setNewResource({
+                                    ...newResource,
+                                    port: e.target.value,
+                                })
+                            }
+                        />
+                        <TextInput
+                            label="Description"
+                            placeholder="Main production database"
+                            value={newResource.description}
+                            onChange={(e) =>
+                                setNewResource({
+                                    ...newResource,
+                                    description: e.target.value,
+                                })
+                            }
+                        />
+                        <Button onClick={createResource}>Create Resource</Button>
+                    </Stack>
+                </Modal>
+
+                {/* Create Policy Modal */}
+                <Modal
+                    opened={policyModalOpen}
+                    onClose={() => setPolicyModalOpen(false)}
+                    title="Create New Policy"
+                >
+                    <Stack>
+                        <Select
+                            label="From User"
+                            placeholder="Select user"
+                            data={users.map((u) => ({
+                                value: u.id.toString(),
+                                label: `${u.name} (${u.role})`,
+                            }))}
+                            value={newPolicy.fromUserId?.toString()}
+                            onChange={(val) =>
+                                setNewPolicy({
+                                    ...newPolicy,
+                                    fromUserId: val ? parseInt(val) : null,
+                                })
+                            }
+                            required
+                        />
+                        <Select
+                            label="To Resource"
+                            placeholder="Select resource"
+                            data={resources.map((r) => ({
+                                value: r.id.toString(),
+                                label: `${r.name} - ${r.address}`,
+                            }))}
+                            value={newPolicy.toResourceId?.toString()}
+                            onChange={(val) =>
+                                setNewPolicy({
+                                    ...newPolicy,
+                                    toResourceId: val ? parseInt(val) : null,
+                                })
+                            }
+                            required
+                        />
+                        <Select
+                            label="Action"
+                            data={[
+                                { value: "allow", label: "Allow" },
+                                { value: "deny", label: "Deny" },
+                            ]}
+                            value={newPolicy.action}
+                            onChange={(val) =>
+                                setNewPolicy({
+                                    ...newPolicy,
+                                    action: val || "allow",
+                                })
+                            }
+                        />
+                        <NumberInput
+                            label="Priority"
+                            value={newPolicy.priority}
+                            onChange={(val) =>
+                                setNewPolicy({
+                                    ...newPolicy,
+                                    priority: val as number,
+                                })
+                            }
+                        />
+                        <Button onClick={createPolicy}>Create Policy</Button>
+                    </Stack>
+                </Modal>
+
+                {/* Assign Device to Resource Modal */}
+                <Modal
+                    opened={assignDeviceModalOpen}
+                    onClose={() => setAssignDeviceModalOpen(false)}
+                    title="Assign Device to Resource"
+                >
+                    <Stack>
+                        <Select
+                            label="Device"
+                            placeholder="Select device"
+                            data={devices.map((d) => ({
+                                value: d.id.toString(),
+                                label: `${d.mac} (${d.user?.name || "Unassigned"})`,
+                            }))}
+                            value={deviceAssignment.deviceId?.toString()}
+                            onChange={(val) =>
+                                setDeviceAssignment({
+                                    ...deviceAssignment,
+                                    deviceId: val ? parseInt(val) : null,
+                                })
+                            }
+                            required
+                        />
+                        <Select
+                            label="Resource"
+                            placeholder="Select resource"
+                            data={resources.map((r) => ({
+                                value: r.id.toString(),
+                                label: `${r.name} - ${r.address}`,
+                            }))}
+                            value={deviceAssignment.resourceId?.toString()}
+                            onChange={(val) =>
+                                setDeviceAssignment({
+                                    ...deviceAssignment,
+                                    resourceId: val ? parseInt(val) : null,
+                                })
+                            }
+                            required
+                        />
+                        <Button onClick={assignDeviceToResource}>Assign</Button>
+                    </Stack>
+                </Modal>
+
+                {/* Check Policy Modal */}
+                <Modal
+                    opened={checkModalOpen}
+                    onClose={() => {
+                        setCheckModalOpen(false);
+                        setCheckResult(null);
+                    }}
+                    title="Check Policy"
+                >
+                    <Stack>
+                        <TextInput
+                            label="From MAC"
+                            value={checkIPs.fromIP}
+                            onChange={(e) =>
+                                setCheckIPs({ ...checkIPs, fromIP: e.target.value })
+                            }
+                        />
+                        <TextInput
+                            label="To MAC"
+                            value={checkIPs.toIP}
+                            onChange={(e) =>
+                                setCheckIPs({ ...checkIPs, toIP: e.target.value })
+                            }
+                        />
+                        <Button onClick={checkPolicy}>Check</Button>
+
+                        {checkResult && (
+                            <Alert
+                                color={checkResult === "allow" ? "green" : "red"}
+                                title="Policy Result"
+                            >
+                                Action: <strong>{checkResult.toUpperCase()}</strong>
+                            </Alert>
+                        )}
+                    </Stack>
+                </Modal>
+            </Container>
+        </>
     );
 }
 

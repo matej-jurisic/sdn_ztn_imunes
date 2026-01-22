@@ -16,14 +16,14 @@ namespace SdnAuthServer.Domain.Services
             return Result.Success();
         }
 
-        public async Task<Result<ActionDto>> CheckPolicy(string fromMac, string toMac)
+        public async Task<Result<ActionDto>> CheckPolicy(string fromIp, string toIp)
         {
             var deviceFrom = await context.Devices
                 .Include(x => x.User)
-                .FirstOrDefaultAsync(x => x.Mac == fromMac);
+                .FirstOrDefaultAsync(x => x.Ip == fromIp);
             var deviceTo = await context.Devices
                 .Include(x => x.DeviceResources)
-                .FirstOrDefaultAsync(x => x.Mac == toMac);
+                .FirstOrDefaultAsync(x => x.Ip == toIp);
 
             if (deviceFrom?.UserId == null || deviceTo == null) return Result.Success(Actions.Deny);
 

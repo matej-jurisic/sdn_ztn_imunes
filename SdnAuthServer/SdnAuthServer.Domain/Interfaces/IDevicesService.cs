@@ -10,5 +10,6 @@ namespace SdnAuthServer.Domain.Interfaces
         Task<Result> UpdateDevice(UpdateDeviceDto request);
         Task<Result> AddDeviceToResource(AddDeviceToResourceDto request);
         Task<Result> LoginDevice(LoginDeviceDto request);
+        Task<Result> RegisterIp(RegisterIpDto request);
     }
 }

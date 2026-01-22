@@ -10,7 +10,7 @@ namespace SdnAuthServer.Model.Entities
         [ForeignKey(nameof(UserId))]
         public virtual User? User { get; set; }
 
-        public string? IP { get; set; } = string.Empty;
+        public string? Ip { get; set; } = string.Empty;
         public string Mac { get; set; } = string.Empty;
 
         public virtual List<DeviceResource> DeviceResources { get; set; } = [];

@@ -1,14 +1,22 @@
 FROM imunes/template
 
-# Python dependencies
 RUN apt-get update && apt-get install -y \
+    hostapd \
+    inotify-tools \
     python3 \
-    python3-pip \
+    dnsmasq \
     python3-requests \
+    iproute2 \
+    bridge-utils \
+    conntrack \
+    net-tools \
+    tcpdump \
+    vim \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy monitor script
 COPY scripts/hostapd_monitor.py /root/hostapd_monitor.py
+COPY scripts/dhcp_monitor.sh /root/dhcp_monitor.sh
 RUN chmod +x /root/hostapd_monitor.py
+RUN chmod +x /root/dhcp_monitor.sh
 
 WORKDIR /root

@@ -23,9 +23,9 @@ namespace SdnAuthServer.API.Controllers
         }
 
         [HttpGet("check")]
-        public async Task<IActionResult> CheckPolicy([FromQuery] string fromMac, [FromQuery] string toMac)
+        public async Task<IActionResult> CheckPolicy([FromQuery] string fromIp, [FromQuery] string toIp)
         {
-            return GetApiResult(await policiesService.CheckPolicy(fromMac, toMac));
+            return GetApiResult(await policiesService.CheckPolicy(fromIp, toIp));
         }
 
         [HttpPut("{id}")]

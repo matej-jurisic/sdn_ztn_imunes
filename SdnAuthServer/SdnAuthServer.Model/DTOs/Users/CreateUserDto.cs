@@ -7,8 +7,7 @@ namespace SdnAuthServer.Model.DTOs.Users
     {
         [Required]
         public string Name { get; set; } = string.Empty;
-        [Required]
-        public string Role { get; set; } = string.Empty;
+        public string? Role { get; set; } = string.Empty;
     }
 
     public static partial class DtoMapping
@@ -16,7 +15,7 @@ namespace SdnAuthServer.Model.DTOs.Users
         public static User ToDomain(this CreateUserDto request) => new()
         {
             Name = request.Name,
-            Role = request.Role,
+            Role = request.Role ?? "",
         };
     }
 }

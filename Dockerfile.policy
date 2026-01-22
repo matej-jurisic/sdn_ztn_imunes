@@ -37,4 +37,4 @@ EXPOSE 8080 5173
 ENV ASPNETCORE_URLS=http://+:8080
 
 # Start both: .NET in background, React in foreground
-ENTRYPOINT dotnet /app/SdnAuthServer.API.dll & npm run dev --prefix /app/client -- --host 0.0.0.0
+ENTRYPOINT dotnet /app/SdnAuthServer.API.dll > /app/api_logs.txt 2>&1 & npm run dev --prefix /app/client -- --host 0.0.0.0

@@ -22,7 +22,7 @@ namespace SdnAuthServer.Model.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("IP")
+                    b.Property<string>("Ip")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Mac")

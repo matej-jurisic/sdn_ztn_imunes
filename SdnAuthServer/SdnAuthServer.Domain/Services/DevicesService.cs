@@ -4,7 +4,6 @@ using SdnAuthServer.Domain.Interfaces;
 using SdnAuthServer.Model;
 using SdnAuthServer.Model.DTOs.Devices;
 using SdnAuthServer.Model.Entities;
-using SQLitePCL;
 
 namespace SdnAuthServer.Domain.Services
 {
@@ -71,6 +70,23 @@ namespace SdnAuthServer.Domain.Services
             await context.SaveChangesAsync();
             return Result.Success("Device created and logged in.");
         }
+        
+        public async Task<Result> RegisterIp(RegisterIpDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Mac))
+                return Result.Failure(ResultStatus.BadRequest, "MAC address is required.");
+            
+            var existingDevice = await context.Devices.FirstOrDefaultAsync(x => x.Mac == request.Mac);
+            
+            if (existingDevice == null)
+            {
+                return Result.Failure(ResultStatus.NotFound, "Device not found.");
+            }
+            
+            existingDevice.Ip = request.Ip;
+            await context.SaveChangesAsync();
+            return Result.Success("Device IP updated.");
+        }
 
         public async Task<Result> CreateDevice(CreateDeviceDto request)
         {
@@ -96,7 +112,7 @@ namespace SdnAuthServer.Domain.Services
             if (device == null) return Result.Failure(ResultStatus.NotFound);
 
             device.Mac = request.Mac;
-            device.IP = request.IP;
+            device.Ip = request.IP;
 
             await context.SaveChangesAsync();
             return Result.Success();

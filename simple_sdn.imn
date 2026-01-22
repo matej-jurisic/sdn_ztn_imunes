@@ -62,7 +62,7 @@
                     "type"       : "phys",
                     "name"       : "eth0",
                     "link"       : "l0",
-                    "ipv4_addrs" : ["10.0.2.20/24"],
+                    "ipv4_addrs" : ["10.0.2.25/24"],
                     "ipv6_addrs" : ["fc00:3::21/64"],
                     "mac"        : "42:00:aa:00:00:00"
                 },
@@ -97,13 +97,21 @@
                     "ipv4_addrs" : ["10.0.7.20/24"],
                     "ipv6_addrs" : ["fc00:7::20/64"],
                     "mac"        : "42:00:aa:00:00:0f"
+                },
+                "ifc6" : {
+                    "type"       : "phys",
+                    "name"       : "eth5",
+                    "link"       : "l7",
+                    "ipv4_addrs" : ["10.0.0.2/24"],
+                    "ipv6_addrs" : ["fc00:b::20/64"],
+                    "mac"        : "42:00:aa:00:00:19"
                 }
             },
             "custom_configs"      : {
                 "NODE_CONFIG" : {
                     "openvswitch_conf" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "chmod +x switch.sh\n./switch.sh 1,2,3,4\n"
+                        "custom_config"  : "chmod +x switch.sh\n./switch.sh 1,2,3,4,5\n"
                     }
                 }
             },
@@ -132,16 +140,7 @@
                 }
             },
             "custom_enabled"      : "true",
-            "custom_image"        : "imunes/sdn:controller",
-            "custom_configs"      : {
-                "NODE_CONFIG" : {
-                    "controller_conf" : {
-                        "custom_command" : "/bin/sh",
-                        "custom_config"  : "python3.9 -m venv ryu-env"
-                    }
-                }
-            },
-            "custom_selected"     : "NODE_CONFIG controller_conf"
+            "custom_image"        : "imunes/sdn:controller"
         },
         "n6"  : {
             "type"                : "pc",
@@ -165,38 +164,6 @@
             },
             "custom_enabled"      : "false"
         },
-        "n4"  : {
-            "type"                : "pc",
-            "name"                : "hostapd",
-            "auto_default_routes" : "enabled",
-            "ifaces"              : {
-                "ifc0" : {
-                    "type"       : "lo",
-                    "name"       : "lo0",
-                    "ipv4_addrs" : ["127.0.0.1/8"],
-                    "ipv6_addrs" : ["::1/128"]
-                },
-                "ifc1" : {
-                    "type"       : "phys",
-                    "name"       : "eth0",
-                    "link"       : "l4",
-                    "ipv4_addrs" : ["10.0.2.30/24"],
-                    "ipv6_addrs" : ["fc00:3::22/64"],
-                    "mac"        : "42:00:aa:00:00:0a"
-                }
-            },
-            "custom_image"        : "imunes/sdn:hostapd",
-            "custom_enabled"      : "true",
-            "custom_configs"      : {
-                "NODE_CONFIG" : {
-                    "hostapd_conf" : {
-                        "custom_command" : "/bin/sh",
-                        "custom_config"  : "touch test_syslog.log\npython3 hostapd_monitor.py &"
-                    }
-                }
-            },
-            "custom_selected"     : "NODE_CONFIG hostapd_conf"
-        },
         "n5"  : {
             "type"   : "lanswitch",
             "name"   : "switch1",
@@ -205,11 +172,6 @@
                     "type" : "phys",
                     "name" : "e0",
                     "link" : "l2"
-                },
-                "ifc2" : {
-                    "type" : "phys",
-                    "name" : "e2",
-                    "link" : "l4"
                 },
                 "ifc1" : {
                     "type" : "phys",
@@ -230,6 +192,11 @@
                     "type" : "phys",
                     "name" : "e5",
                     "link" : "l14"
+                },
+                "ifc2" : {
+                    "type" : "phys",
+                    "name" : "e2",
+                    "link" : "l4"
                 }
             }
         },
@@ -423,16 +390,174 @@
                     "mac"        : "42:00:aa:f3:9c:00"
                 }
             }
+        },
+        "n8"  : {
+            "type"                : "host",
+            "name"                : "radius",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l15",
+                    "ipv4_addrs" : ["10.0.1.10/24"],
+                    "ipv6_addrs" : ["fc00:6::10/64"],
+                    "mac"        : "42:00:aa:00:00:16"
+                }
+            },
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "radius_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "echo \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\ncat << EOF >> /etc/freeradius/3.0/clients.conf\n\nclient hostapd {\n        ipaddr = 10.0.1.2\n        secret = testing123\n        shortname = IMUNES_AP\n}\n\nEOF\n\ncat << EOF >> /etc/freeradius/3.0/users\n\ntestuser Cleartext-Password := \"testing123\"\n\nEOF\n\ncd /etc/freeradius/3.0/certs\nchmod +x ./bootstrap\n./bootstrap > /dev/null 2>&1\nchown -R freerad:freerad /etc/freeradius/3.0/certs\n\nfreeradius -d /etc/freeradius/3.0 -X > /var/log/freeradius.log 2>&1 &"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG radius_conf",
+            "custom_enabled"      : "true",
+            "custom_image"        : "imunes/sdn:radius"
+        },
+        "n14" : {
+            "type"                : "router",
+            "name"                : "hostapd_r",
+            "model"               : "frr",
+            "router_config"       : "rip 1 ripng 1 ospf 0 ospf6 0 bgp 0 ldp 0",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc2" : {
+                    "type"       : "phys",
+                    "name"       : "eth1",
+                    "link"       : "l15",
+                    "ipv4_addrs" : ["10.0.1.2/24"],
+                    "ipv6_addrs" : ["fc00:6::1/64"],
+                    "mac"        : "42:00:aa:00:00:17"
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l7",
+                    "ipv4_addrs" : ["10.0.0.1/24"],
+                    "ipv6_addrs" : ["fc00:b::1/64"],
+                    "mac"        : "42:00:aa:00:00:07"
+                },
+                "ifc4" : {
+                    "type"       : "phys",
+                    "name"       : "eth3",
+                    "link"       : "l17",
+                    "ipv4_addrs" : ["10.0.1.2/24"],
+                    "ipv6_addrs" : ["fc00:c::1/64"],
+                    "mac"        : "42:00:aa:00:00:1b"
+                },
+                "ifc5" : {
+                    "type"       : "phys",
+                    "name"       : "eth4",
+                    "link"       : "l4",
+                    "ipv4_addrs" : ["10.0.2.1/24"],
+                    "ipv6_addrs" : ["fc00:3::1/64"],
+                    "mac"        : "42:00:aa:00:00:0a"
+                },
+                "ifc3" : {
+                    "type"       : "phys",
+                    "name"       : "eth2",
+                    "link"       : "l16",
+                    "ipv4_addrs" : ["10.0.1.2/24"],
+                    "ipv6_addrs" : ["fc00:a::1/64"],
+                    "mac"        : "42:00:aa:00:00:1c"
+                }
+            },
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "hostapdr_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\nbrctl addbr br0\nbrctl addif br0 eth1\nbrctl addif br0 eth2\nbrctl addif br0 eth3\n\nifconfig br0 10.0.1.2 netmask 255.255.255.0 up\nifconfig eth0 10.0.0.1 netmask 255.255.255.0 up    # to sdn_sw1\nifconfig eth1 0.0.0.0 up\nifconfig eth2 0.0.0.0 up\nifconfig eth3 0.0.0.0 up\nifconfig eth4 10.0.2.1 netmask 255.255.255.0 up    # to switch1/policy_api\n\nroute add -host 10.0.1.3 dev eth2\nroute add -net 10.0.2.0 netmask 255.255.255.0 dev eth4\n\necho 1 > /proc/sys/net/ipv4/ip_forward\n\n# hostapd\ncat << EOF >> /etc/hostapd/hostapd.conf\n\ninterface=eth3\ndriver=wired\n\nctrl_interface=/var/run/hostapd\nctrl_interface_group=0\n\nlogger_syslog=-1\nlogger_syslog_level=1\n\nieee8021x=1\neapol_version=2\nwpa=0\n\n# RADIUS server\nown_ip_addr=10.0.1.2\nauth_server_addr=10.0.1.10\nauth_server_port=1812\nauth_server_shared_secret=testing123\n\nEOF\n\nmkdir -p /var/run/hostapd\nhostapd -B /etc/hostapd/hostapd.conf\n\n# 2. Run the logic in a subshell in the background\n(\n    # Wait for the system to settle (prevents race conditions)\n    sleep 6\n    # Start the monitor (must have -B and -i eth3)\n    hostapd_cli -i eth3 -a /root/hostapd_monitor.py -B\n) &\n\nexit 0"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG hostapdr_conf",
+            "custom_enabled"      : "true",
+            "custom_image"        : "imunes/sdn:hostapd"
+        },
+        "n16" : {
+            "type"                : "pc",
+            "name"                : "pc8",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l17",
+                    "ipv6_addrs" : ["fc00:c::20/64"],
+                    "mac"        : "42:00:aa:00:00:1a",
+                    "ipv4_addrs" : ["10.0.1.50/24"]
+                }
+            },
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "pc8_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\n\n# CONFIG\n \ncat << EOF >>  /etc/wpa_supplicant/wired.conf\n\nctrl_interface=/run/wpa_supplicant\nap_scan=0\n\nnetwork={\n    key_mgmt=IEEE8021X\n    eap=PEAP\n    identity=\"testuser\"\n    password=\"testing123\"\n    phase2=\"auth=MSCHAPV2\"\n    eapol_flags=0\n}\n\nEOF\n"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG pc8_conf",
+            "custom_image"        : "imunes/sdn:device",
+            "custom_enabled"      : "true"
+        },
+        "n4"  : {
+            "type"                : "host",
+            "name"                : "dhcp",
+            "auto_default_routes" : "enabled",
+            "ifaces"              : {
+                "ifc0" : {
+                    "type"       : "lo",
+                    "name"       : "lo0",
+                    "ipv4_addrs" : ["127.0.0.1/8"],
+                    "ipv6_addrs" : ["::1/128"]
+                },
+                "ifc1" : {
+                    "type"       : "phys",
+                    "name"       : "eth0",
+                    "link"       : "l16",
+                    "ipv4_addrs" : ["10.0.1.3/24"],
+                    "ipv6_addrs" : ["fc00:a::10/64"],
+                    "mac"        : "42:00:aa:00:00:18"
+                }
+            },
+            "custom_image"        : "imunes/sdn:hostapd",
+            "custom_enabled"      : "true",
+            "custom_configs"      : {
+                "NODE_CONFIG" : {
+                    "dhcp_conf" : {
+                        "custom_command" : "/bin/sh",
+                        "custom_config"  : "ifconfig eth0 10.0.1.3 netmask 255.255.255.0 up\n\nip route add default via 10.0.1.2\nip route add 10.0.2.0/24 via 10.0.1.2\n\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\ndnsmasq --interface=eth0 \\\n        --dhcp-range=10.0.1.50,10.0.1.150,12h \\\n        --dhcp-option=3,10.0.1.2 \\\n        --dhcp-option=6,8.8.8.8 \\\n        --leasefile-ro \\\n        --bind-interfaces \\\n        --dhcp-script=/root/dhcp_monitor.sh \\\n        --log-facility=/var/log/dnsmasq.log \\\n        --log-dhcp\n\nexit 0"
+                    }
+                }
+            },
+            "custom_selected"     : "NODE_CONFIG dhcp_conf"
         }
     },
     "links"   : {
         "l2"  : {
             "peers"        : "n5 n3",
             "peers_ifaces" : "ifc0 ifc1"
-        },
-        "l4"  : {
-            "peers"        : "n5 n4",
-            "peers_ifaces" : "ifc2 ifc1"
         },
         "l0"  : {
             "peers"        : "n5 n2",
@@ -483,20 +608,39 @@
         "l6"  : {
             "peers"        : "n7 n13",
             "peers_ifaces" : "ifc0 ifc2"
+        },
+        "l15" : {
+            "peers"        : "n8 n14",
+            "peers_ifaces" : "ifc1 ifc2"
+        },
+        "l7"  : {
+            "peers"        : "n14 n2",
+            "peers_ifaces" : "ifc1 ifc6"
+        },
+        "l17" : {
+            "peers"        : "n16 n14",
+            "peers_ifaces" : "ifc1 ifc4",
+            "direct"       : "1"
+        },
+        "l4"  : {
+            "peers"        : "n14 n5",
+            "peers_ifaces" : "ifc5 ifc2"
+        },
+        "l16" : {
+            "peers"        : "n4 n14",
+            "peers_ifaces" : "ifc1 ifc3"
         }
     },
     "gui"     : {
         "canvases" : {
             "c0" : {
-                "name" : "Canvas0"
+                "name" : "Canvas0",
+                "size" : "1802 882"
             }
         },
         "links"    : {
             "l2"  : {
                 "peers" : "n5 n3"
-            },
-            "l4"  : {
-                "peers" : "n5 n4"
             },
             "l0"  : {
                 "peers" : "n5 n2"
@@ -533,86 +677,119 @@
             },
             "l6"  : {
                 "peers" : "n7 n13"
+            },
+            "l15" : {
+                "peers" : "n8 n14"
+            },
+            "l7"  : {
+                "peers" : "n14 n2"
+            },
+            "l17" : {
+                "peers" : "n16 n14"
+            },
+            "l4"  : {
+                "peers" : "n14 n5"
+            },
+            "l16" : {
+                "peers" : "n4 n14"
             }
         },
         "nodes"    : {
             "n0"  : {
                 "label"       : "pc1",
                 "canvas"      : "c0",
-                "iconcoords"  : "48 576",
-                "labelcoords" : "48 607"
+                "iconcoords"  : "624 768",
+                "labelcoords" : "624 799"
             },
             "n1"  : {
                 "label"       : "pc2",
                 "canvas"      : "c0",
-                "iconcoords"  : "216 576",
-                "labelcoords" : "216 607"
+                "iconcoords"  : "840 792",
+                "labelcoords" : "840 823"
             },
             "n2"  : {
                 "label"       : "sdn_sw1",
                 "canvas"      : "c0",
-                "iconcoords"  : "144 312",
-                "labelcoords" : "144 343"
+                "iconcoords"  : "840 600",
+                "labelcoords" : "840 631"
             },
             "n3"  : {
                 "label"       : "sdn_controller",
                 "canvas"      : "c0",
-                "iconcoords"  : "120 120",
-                "labelcoords" : "120 151"
+                "iconcoords"  : "1344 336",
+                "labelcoords" : "1344 367"
             },
             "n6"  : {
                 "label"       : "pc3",
                 "canvas"      : "c0",
-                "iconcoords"  : "360 576",
-                "labelcoords" : "360 607"
-            },
-            "n4"  : {
-                "label"       : "hostapd",
-                "canvas"      : "c0",
-                "iconcoords"  : "432 48",
-                "labelcoords" : "437 85"
+                "iconcoords"  : "1056 792",
+                "labelcoords" : "1056 823"
             },
             "n5"  : {
                 "label"       : "switch1",
                 "canvas"      : "c0",
-                "iconcoords"  : "384 240",
-                "labelcoords" : "384 263"
+                "iconcoords"  : "1080 384",
+                "labelcoords" : "1080 407"
             },
             "n9"  : {
                 "label"       : "sdn_sw2",
                 "canvas"      : "c0",
-                "iconcoords"  : "432 360",
-                "labelcoords" : "432 391"
+                "iconcoords"  : "1128 600",
+                "labelcoords" : "1127 631"
             },
             "n10" : {
                 "label"       : "sdn_sw3",
                 "canvas"      : "c0",
-                "iconcoords"  : "696 336",
-                "labelcoords" : "696 367"
+                "iconcoords"  : "1440 600",
+                "labelcoords" : "1440 631"
             },
             "n11" : {
                 "label"       : "pc6",
                 "canvas"      : "c0",
-                "iconcoords"  : "552 552",
-                "labelcoords" : "552 583"
+                "iconcoords"  : "1248 792",
+                "labelcoords" : "1248 823"
             },
             "n12" : {
                 "label"       : "pc7",
                 "canvas"      : "c0",
-                "iconcoords"  : "816 552",
-                "labelcoords" : "823 578"
+                "iconcoords"  : "1632 768",
+                "labelcoords" : "1639 793"
             },
             "n13" : {
                 "label"       : "policy_api",
                 "canvas"      : "c0",
-                "iconcoords"  : "696 168",
-                "labelcoords" : "696 199"
+                "iconcoords"  : "1104 192",
+                "labelcoords" : "1104 223"
             },
             "n7"  : {
                 "label"       : "ext1",
                 "canvas"      : "c0",
-                "iconcoords"  : "840 360",
-                "labelcoords" : "840 397"
+                "iconcoords"  : "1392 48",
+                "labelcoords" : "1392 85"
+            },
+            "n8"  : {
+                "label"       : "radius",
+                "canvas"      : "c0",
+                "iconcoords"  : "816 192",
+                "labelcoords" : "816 228"
+            },
+            "n14" : {
+                "label"       : "hostapd_r",
+                "canvas"      : "c0",
+                "iconcoords"  : "768 408",
+                "labelcoords" : "768 433"
+            },
+            "n16" : {
+                "label"       : "pc8",
+                "canvas"      : "c0",
+                "iconcoords"  : "336 552",
+                "labelcoords" : "336 583"
+            },
+            "n4"  : {
+                "label"       : "dhcp",
+                "canvas"      : "c0",
+                "iconcoords"  : "552 192",
+                "labelcoords" : "552 228"
             }
         }
     }

@@ -40,5 +40,11 @@ namespace SdnAuthServer.API.Controllers
         {
             return GetApiResult(await devicesService.LoginDevice(request));
         }
+        
+        [HttpPost("register-ip")]
+        public async Task<IActionResult> RegisterIp([FromBody] RegisterIpDto request)
+        {
+            return GetApiResult(await devicesService.RegisterIp(request));
+        }
     }
 }

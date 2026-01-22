@@ -1,0 +1,12 @@
+FROM imunes/template
+
+RUN apt-get update && apt-get install -y \
+    freeradius \
+    freeradius-utils \
+    iproute2 \
+    iputils-ping \
+    tcpdump \
+    nano \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /root

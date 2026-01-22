@@ -1,0 +1,16 @@
+FROM imunes/template
+
+WORKDIR /root
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        wpasupplicant \
+        tcpdump \
+        dhcpcd5 \
+        iproute2 \
+        iputils-ping \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY wired.conf /etc/wpa_supplicant/wired.conf
+
+RUN chmod 600 /etc/wpa_supplicant/wired.conf

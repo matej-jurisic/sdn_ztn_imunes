@@ -5,8 +5,8 @@ namespace SdnAuthServer.Model.DTOs.Devices
 {
     public class CreateDeviceDto
     {
-        [Required]
-        public string Mac { get; set; } = string.Empty;
+        [Required] public string Mac { get; set; } = string.Empty;
+        public string Ip { get; set; } = string.Empty;
         public int? UserId { get; set; }
     }
 
@@ -15,6 +15,7 @@ namespace SdnAuthServer.Model.DTOs.Devices
         public static Device ToDomain(this CreateDeviceDto request) => new()
         {
             Mac = request.Mac,
+            Ip = request.Ip,
             UserId = request.UserId
         };
     }

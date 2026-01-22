@@ -1,88 +1,55 @@
 #!/usr/bin/env python3
-import subprocess
-import re
-import requests
 import sys
-from datetime import datetime
+import requests
+import subprocess
+import time
 
 POLICY_API_URL = "http://10.0.2.24:8080/api/devices/login"
-SYSLOG_FILE = "test_syslog.log"
 
-
-def send_to_policy_api(user, client_mac):
-    """Send authenticated user event to Policy API"""
+def get_username(mac):
+    # Give hostapd a moment to update the internal database
+    time.sleep(0.5) 
     try:
-        payload = {
-            "user": user,
-            "mac": client_mac
-        }
+        res = subprocess.check_output(["hostapd_cli", "-i", "eth3", "all_sta"], universal_newlines=True)
+        lines = res.splitlines()
+        found_mac = False
+        for line in lines:
+            if mac.lower() in line.lower():
+                found_mac = True
+            if found_mac and "dot1xAuthSessionUserName=" in line:
+                return line.split("=")[1]
+            if found_mac and line.startswith("dot1x"):
+                continue
+    except Exception as e:
+        return f"error_{str(e)}"
+    return "not_found_in_sta"
 
-        response = requests.post(
-            POLICY_API_URL,
-            json=payload,
-            timeout=3
-        )
+def main():
 
-        if response.status_code == 200:
-            print(f"✓ Sent AUTH for {user} ({client_mac})")
-        else:
-            print(f"✗ Policy API returned {response.status_code}")
+    # hostapd_cli passes: [interface] [event] [payload]
+    if len(sys.argv) < 3:
+        return
 
-    except requests.exceptions.RequestException as e:
-        print(f"✗ Failed to contact Policy API: {e}")
+    event = sys.argv[2]
+    
+    with open("/tmp/script_log.txt", "a") as f:
+        f.write(f"EVENT: {event}")
 
-
-def parse_wifi_auth_event(line):
-    """
-    Example:
-    2026-01-20T21:53:54.293347+00:00 hostapd hostapd: eth2:
-    STA 42:00:aa:00:00:03 IEEE 802.1X:
-    old identity 'testuser' updated with User-Name from Access-Accept 'testuser'
-    """
-    match = re.search(
-        r'STA\s+([0-9a-fA-F:]{17}).*Access-Accept\s+\'([^\']+)\'',
-        line
-    )
-
-    if match:
-        mac = match.group(1)
-        user = match.group(2)
-        return user, mac
-
-    return None
-
-
-
-def monitor_syslog():
-    print(f"Monitoring syslog file: {SYSLOG_FILE}")
-    print(f"Policy API URL: {POLICY_API_URL}")
-
-    process = subprocess.Popen(
-        ["tail", "-f", SYSLOG_FILE],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        bufsize=1
-    )
-
-    for line in process.stdout:
-        if "hostapd" not in line.lower() or "access-accept" not in line.lower():
-            continue
-
-        parsed = parse_wifi_auth_event(line)
-        if not parsed:
-            continue
-
-        user, mac = parsed
-        ts = datetime.now().strftime('%H:%M:%S')
-        print(f"[{ts}] AUTHENTICATED: {user} ({mac})")
-
-        send_to_policy_api(user, mac)
-
+    # Matches the exact string found in your interactive log: CTRL-EVENT-EAP-SUCCESS2
+    if "EAP-SUCCESS2" in event:
+        # In your log, the MAC follows the event string
+        mac = sys.argv[3] if len(sys.argv) > 3 else "unknown"
+        user = get_username(mac)
+        
+        try:
+            payload = {"user": user, "mac": mac}
+            response = requests.post(POLICY_API_URL, json=payload, timeout=3)
+            with open("/tmp/script_log.txt", "a") as f:
+                f.write(f"REQUEST: {user} {mac} sent to API\n")
+                f.write(f"RESPONSE: {response.status_code} {response.json()}\n")
+        except Exception as e:
+            with open("/tmp/script_log.txt", "a") as f:
+                f.write(f"ERROR: {str(e)}\n")
 
 if __name__ == "__main__":
-    try:
-        monitor_syslog()
-    except KeyboardInterrupt:
-        print("\nShutting down monitor...")
-        sys.exit(0)
+    main()

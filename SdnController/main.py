@@ -10,7 +10,7 @@ from ryu.controller.handler import (
 )
 from ryu.ofproto import ofproto_v1_3
 from ryu.app.wsgi import WSGIApplication
-from ryu.lib.packet import packet, ethernet, arp, lldp
+from ryu.lib.packet import packet, ethernet, arp, lldp, ipv4  # Corrected
 from ryu.lib import hub
 from collections import deque
 
@@ -132,8 +132,8 @@ class SimpleFirewall(app_manager.RyuApp):
             return
 
         # 4. Policy and Path Installation
-        if not self.check_policy(eth.src, eth.dst):
-            self.logger.info(f"Policy DENIED: {eth.src} -> {eth.dst}")
+        if not self.check_policy(pkt): # Changed: passing pkt instead of MACs
+            self.logger.info(f"Policy DENIED for traffic from {eth.src}")
             return
 
         self.install_path(eth.src, eth.dst)
@@ -205,8 +205,20 @@ class SimpleFirewall(app_manager.RyuApp):
         mod = datapath.ofproto_parser.OFPFlowMod(datapath=datapath, priority=priority, match=match, instructions=inst)
         datapath.send_msg(mod)
 
-    def check_policy(self, from_mac, to_mac):
+    def check_policy(self, pkt):
+        pkt_ipv4 = pkt.get_protocol(ipv4.ipv4)
+        if not pkt_ipv4:
+            return False # Or allow ARP/LLDP by default
+
+        src_ip = pkt_ipv4.src 
+        dst_ip = pkt_ipv4.dst
+        
         try:
-            r = requests.get(POLICY_API_URL, params={'fromMac': from_mac, 'toMac': to_mac}, timeout=1)
+            params = {
+                'fromIp': src_ip,
+                'toIp': dst_ip
+            }
+            r = requests.get(POLICY_API_URL, params=params, timeout=1)
             return r.status_code == 200 and r.json().get('data', {}).get('action') == 'allow'
-        except: return False
+        except:
+            return False
