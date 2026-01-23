@@ -507,7 +507,7 @@
                 "NODE_CONFIG" : {
                     "hostapdr_conf" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\necho 1 > /proc/sys/net/ipv4/ip_forward\n\n# Explicitly add routes (though they should be automatic with /24 notation above)\nip route add 10.0.0.0/24 dev eth0 src 10.0.0.1 || true\nip route add 10.0.1.0/24 dev eth3 src 10.0.1.2 || true\nip route add 10.0.4.0/24 dev eth1 src 10.0.4.2 || true\nip route add 10.0.5.0/24 dev eth2 src 10.0.5.2 || true\n\ndhcrelay -i eth3 -i eth2 10.0.5.5 &\n\n# Allow forwarding between eth3 and eth0\niptables -P FORWARD DROP\niptables -A FORWARD -i eth3 -o eth0 -j ACCEPT\niptables -A FORWARD -i eth0 -o eth3 -m state --state RELATED,ESTABLISHED -j ACCEPT\n\n# hostapd\ncat << EOF >> /etc/hostapd/hostapd.conf\ninterface=eth3\ndriver=wired\nctrl_interface=/var/run/hostapd\nctrl_interface_group=0\nlogger_syslog=-1\nlogger_syslog_level=1\nieee8021x=1\neapol_version=2\nwpa=0\n# RADIUS server\nown_ip_addr=10.0.4.2\nauth_server_addr=10.0.4.10\nauth_server_port=1812\nauth_server_shared_secret=testing123\nEOF\nmkdir -p /var/run/hostapd\nhostapd -B /etc/hostapd/hostapd.conf\n\n# Start the monitor\n(\n    sleep 6\n    hostapd_cli -i eth3 -a /root/hostapd_monitor.py -B\n) &\n\nexit 0"
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\necho 1 > /proc/sys/net/ipv4/ip_forward\necho 1 > /proc/sys/net/ipv4/conf/eth3/proxy_arp\necho 1 > /proc/sys/net/ipv4/conf/eth0/proxy_arp\n\ndhcrelay -i eth3 -i eth2 10.0.5.5 &\n\n# Allow forwarding between eth3 and eth0\niptables -P FORWARD DROP\niptables -A FORWARD -i eth3 -o eth0 -j ACCEPT\niptables -A FORWARD -i eth0 -o eth3 -m state --state RELATED,ESTABLISHED -j ACCEPT\n\niptables -A FORWARD -i eth2 -o eth3 -j ACCEPT\niptables -A FORWARD -i eth3 -o eth2 -j ACCEPT\n\niptables -A FORWARD -i eth2 -o eth0 -j ACCEPT\niptables -A FORWARD -i eth0 -o eth2 -j ACCEPT\n\n# hostapd\ncat << EOF >> /etc/hostapd/hostapd.conf\ninterface=eth3\ndriver=wired\nctrl_interface=/var/run/hostapd\nctrl_interface_group=0\nlogger_syslog=-1\nlogger_syslog_level=1\nieee8021x=1\neapol_version=2\nwpa=0\n# RADIUS server\nown_ip_addr=10.0.4.2\nauth_server_addr=10.0.4.10\nauth_server_port=1812\nauth_server_shared_secret=testing123\nEOF\nmkdir -p /var/run/hostapd\nhostapd -B /etc/hostapd/hostapd.conf\n\n# Start the monitor\n(\n    sleep 6\n    hostapd_cli -i eth3 -a /root/hostapd_monitor.py -B\n) &\n\nexit 0"
                     }
                 }
             },
@@ -539,7 +539,7 @@
                 "NODE_CONFIG" : {
                     "pc8_conf" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\nip route add 10.0.0.0/24 via 10.0.1.2 dev eth0\n\ncat << 'EOF' > /setup-network.sh && chmod +x /setup-network.sh\n#!/bin/bash\nwpa_supplicant -i eth0 -D wired -c /etc/wpa_supplicant/wired.conf -B\nsleep 3\nip addr flush dev eth0\ndhclient -v eth0\n# Only add route if it doesn't exist\nip route add 10.0.0.0/24 via 10.0.1.2 dev eth0 2>/dev/null || true\nEOF"
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\nip route add 10.0.0.0/24 via 10.0.1.2 dev eth0\n\ncat << 'EOF' > /setup-network.sh && chmod +x /setup-network.sh\n#!/bin/bash\nwpa_supplicant -i eth0 -D wired -c /etc/wpa_supplicant/wired.conf -B\nsleep 3\nip addr flush dev eth0\ndhcpcd eth0\nEOF"
                     }
                 }
             },
@@ -648,7 +648,7 @@
         "l16" : {
             "peers"        : "n4 n14",
             "peers_ifaces" : "ifc1 ifc3",
-            "direct"       : "1"
+            "direct"       : "0"
         },
         "l18" : {
             "peers"        : "n3 n13",
