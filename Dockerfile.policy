@@ -18,7 +18,11 @@ RUN apt-get update && apt-get install -y wget curl \
     && dpkg -i packages-microsoft-prod.deb \
     && rm packages-microsoft-prod.deb \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get update && apt-get install -y aspnetcore-runtime-9.0 nodejs iproute2 \
+    && apt-get install -y \
+        aspnetcore-runtime-9.0 \
+        nodejs \
+        iproute2 \
+        net-tools \
     && rm -rf /var/lib/apt/lists/*
 
 # Setup Backend

@@ -1,3 +1,11 @@
 wpa_supplicant -i eth0 -D wired -c /etc/wpa_supplicant/wired.conf -dd
 
 hostapd -dd /etc/hostapd/hostapd.conf
+
+ovs-ofctl -O OpenFlow13 dump-flows br0
+
+tcpdump -i eth0 icmp
+
+ip addr flush dev eth0 && dhcpcd eth0
+
+tcpdump -i eth3 -n host 10.0.1.52

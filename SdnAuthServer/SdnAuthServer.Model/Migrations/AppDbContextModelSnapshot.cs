@@ -37,6 +37,46 @@ namespace SdnAuthServer.Model.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Devices");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ip = "10.0.5.5",
+                            Mac = "42:00:aa:00:00:18",
+                            UserId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ip = "10.0.0.1",
+                            Mac = "42:00:aa:00:00:07",
+                            UserId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ip = "10.0.0.28",
+                            Mac = "42:00:aa:00:00:0a"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ip = "10.0.0.27",
+                            Mac = "42:00:aa:00:00:14"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Ip = "10.0.0.26",
+                            Mac = "42:00:aa:00:00:12"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Ip = "10.0.4.10",
+                            Mac = "42:00:aa:00:00:16"
+                        });
                 });
 
             modelBuilder.Entity("SdnAuthServer.Model.Entities.DeviceResource", b =>
@@ -58,6 +98,20 @@ namespace SdnAuthServer.Model.Migrations
                     b.HasIndex("ResourceId");
 
                     b.ToTable("DeviceResources");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DeviceId = 3,
+                            ResourceId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DeviceId = 4,
+                            ResourceId = 2
+                        });
                 });
 
             modelBuilder.Entity("SdnAuthServer.Model.Entities.Policy", b =>
@@ -86,6 +140,40 @@ namespace SdnAuthServer.Model.Migrations
                     b.HasIndex("ToResourceId");
 
                     b.ToTable("Policies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Action = "allow",
+                            FromUserId = 1,
+                            Priority = 1,
+                            ToResourceId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Action = "allow",
+                            FromUserId = 2,
+                            Priority = 1,
+                            ToResourceId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Action = "allow",
+                            FromUserId = 3,
+                            Priority = 1,
+                            ToResourceId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Action = "allow",
+                            FromUserId = 4,
+                            Priority = 1,
+                            ToResourceId = 2
+                        });
                 });
 
             modelBuilder.Entity("SdnAuthServer.Model.Entities.Resource", b =>
@@ -120,6 +208,28 @@ namespace SdnAuthServer.Model.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Resources");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "10.0.0.28",
+                            Description = "",
+                            Name = "Policy API",
+                            Port = "8080",
+                            Protocol = "HTTP",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Address = "10.0.0.27",
+                            Description = "",
+                            Name = "Lab Server",
+                            Port = "5432",
+                            Protocol = "TCP",
+                            Type = 0
+                        });
                 });
 
             modelBuilder.Entity("SdnAuthServer.Model.Entities.User", b =>
@@ -139,6 +249,32 @@ namespace SdnAuthServer.Model.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "DHCP Server",
+                            Role = "Server"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Hostapd AP",
+                            Role = "Access point"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "SDN Controller",
+                            Role = "Controller"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "testuser",
+                            Role = "User"
+                        });
                 });
 
             modelBuilder.Entity("SdnAuthServer.Model.Entities.Device", b =>

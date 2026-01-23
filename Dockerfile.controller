@@ -19,7 +19,7 @@ RUN pip3.9 install "ryu==4.34" "eventlet==0.30.2" "greenlet==2.0.2" "setuptools=
 # Copy SDN controller folder
 COPY SdnController /root/SdnController
 
-RUN python3.9 -m venv ryu-env
-RUN source ryu-env/bin/activate
-
 WORKDIR /root/SdnController
+
+RUN python3.9 -m venv ryu-env
+

@@ -16,7 +16,7 @@ from collections import deque
 
 from api.rest_controller import HostapdAPIController
 
-POLICY_API_URL = "http://10.0.2.24:8080/api/policies/check"
+POLICY_API_URL = "http://10.0.10.21:8080/api/policies/check"
 LLDP_ETHERTYPE = 0x88cc
 
 
@@ -107,7 +107,7 @@ class SimpleFirewall(app_manager.RyuApp):
         in_port = msg.match['in_port']
         pkt = packet.Packet(msg.data)
         eth = pkt.get_protocol(ethernet.ethernet)
-        if not eth: return
+        if not eth: return        
 
         # 1. Fix Topology Discovery Logic
         if eth.ethertype == LLDP_ETHERTYPE:
@@ -118,7 +118,6 @@ class SimpleFirewall(app_manager.RyuApp):
                 self.logger.info(f"Link Found: S{dp.id}:P{in_port} -> S{src_dpid}")
             return
 
-        # 2. Learn Host Location (Works for ARP and IP)
         if eth.src not in self.hosts:
             self.hosts[eth.src] = (dp.id, in_port)
             self.logger.info(f"Learned host MAC {eth.src} at S{dp.id}:P{in_port}")
@@ -132,11 +131,18 @@ class SimpleFirewall(app_manager.RyuApp):
             return
 
         # 4. Policy and Path Installation
-        if not self.check_policy(pkt): # Changed: passing pkt instead of MACs
-            self.logger.info(f"Policy DENIED for traffic from {eth.src}")
-            return
-
-        self.install_path(eth.src, eth.dst)
+        pkt_ipv4 = pkt.get_protocol(ipv4.ipv4)
+        if pkt_ipv4:
+            self.logger.info(
+                f"IPV4: {pkt_ipv4.src} -> {pkt_ipv4.dst}, "
+                f"proto={pkt_ipv4.proto} "
+                f"on S{dp.id}:P{in_port}"
+            )
+            src_ip = pkt_ipv4.src
+            dst_ip = pkt_ipv4.dst
+            
+            if self.check_policy(pkt):
+                self.install_path(eth.src, eth.dst, src_ip, dst_ip)
 
     # ---------------------------------------------------------------------
     # Pathfinding & Flow Installation (Simplified with full logging)
@@ -160,39 +166,40 @@ class SimpleFirewall(app_manager.RyuApp):
                     self.logger.info(f"PATH: BFS exploring S{node} -> S{d}")
         return None
 
-    def install_path(self, src_mac, dst_mac):
+    def install_path(self, src_mac, dst_mac, src_ip, dst_ip):
         s_dpid, s_in_port = self.hosts[src_mac]
         d_dpid, d_out_port = self.hosts[dst_mac]
         
         path = self.find_path(s_dpid, d_dpid)
         if not path:
             return False
-
-        self.logger.info(f"Installing path: {path}")
+        
+        self.logger.info(f"Found path for: {path}")
 
         for i, node in enumerate(path):
             dp = self.datapaths.get(node)
             if not dp: continue
             
-            # Forward port: If last switch, use host port. Else, use adjacency to next switch.
             fwd_out = d_out_port if node == d_dpid else self.adjacency[(node, path[i+1])]
-            
-            # Reverse port: If first switch, use host port. Else, use adjacency to previous switch.
             rev_out = s_in_port if node == s_dpid else self.adjacency[(node, path[i-1])]
 
-            # Install Forward Flow
-            self.add_flow(dp, 10, dp.ofproto_parser.OFPMatch(eth_src=src_mac, eth_dst=dst_mac), 
-                         [dp.ofproto_parser.OFPActionOutput(fwd_out)])
+            # Match for IPv4 traffic specifically
+            match_fwd = dp.ofproto_parser.OFPMatch(
+                eth_type=0x0800,
+                ipv4_src=src_ip, 
+                ipv4_dst=dst_ip
+            )
             
-            # Install Reverse Flow (Crucial for Ping/TCP)
-            self.add_flow(dp, 10, dp.ofproto_parser.OFPMatch(eth_src=dst_mac, eth_dst=src_mac), 
-                         [dp.ofproto_parser.OFPActionOutput(rev_out)])
+            match_rev = dp.ofproto_parser.OFPMatch(
+                eth_type=0x0800, 
+                ipv4_src=dst_ip, 
+                ipv4_dst=src_ip
+            )
 
-        # Send the current packet out to trigger the first communication
-        first_dp = self.datapaths[s_dpid]
-        out_port = d_out_port if s_dpid == d_dpid else self.adjacency[(s_dpid, path[1])]
-        self._send_packet(first_dp, first_dp.ofproto.OFP_NO_BUFFER, s_in_port, out_port, None)
-        return True
+            self.add_flow(dp, 10, match_fwd, [dp.ofproto_parser.OFPActionOutput(fwd_out)])
+            self.add_flow(dp, 10, match_rev, [dp.ofproto_parser.OFPActionOutput(rev_out)])
+
+        self.logger.info(f"Installed path for: {path}")
 
     def _send_packet(self, datapath, buffer_id, in_port, out_port, data):
         actions = [datapath.ofproto_parser.OFPActionOutput(out_port)]
@@ -219,6 +226,8 @@ class SimpleFirewall(app_manager.RyuApp):
                 'toIp': dst_ip
             }
             r = requests.get(POLICY_API_URL, params=params, timeout=1)
-            return r.status_code == 200 and r.json().get('data', {}).get('action') == 'allow'
+            action = r.json().get('data', {}).get('action')
+            self.logger.info(f"Policy check returned {r.status_code} for traffic from {src_ip} to {dst_ip} with action {action}")
+            return r.status_code == 200 and action == 'allow'
         except:
             return False

@@ -12,7 +12,7 @@ IP=$3
 HOSTNAME=$4
 
 # Policy API endpoint
-POLICY_API="http://10.0.2.24:8080/api/devices/register-ip"
+POLICY_API="http://10.0.0.28:8080/api/devices/register-ip"
 
 # Log the event
 echo "$(date): DHCP $ACTION - MAC: $MAC, IP: $IP, Hostname: $HOSTNAME" >> /var/log/dhcp-events.log

@@ -4,7 +4,7 @@ import requests
 import subprocess
 import time
 
-POLICY_API_URL = "http://10.0.2.24:8080/api/devices/login"
+POLICY_API_URL = "http://10.0.0.28:8080/api/devices/login"
 
 def get_username(mac):
     # Give hostapd a moment to update the internal database
@@ -40,7 +40,7 @@ def main():
         # In your log, the MAC follows the event string
         mac = sys.argv[3] if len(sys.argv) > 3 else "unknown"
         user = get_username(mac)
-        
+
         try:
             payload = {"user": user, "mac": mac}
             response = requests.post(POLICY_API_URL, json=payload, timeout=3)
