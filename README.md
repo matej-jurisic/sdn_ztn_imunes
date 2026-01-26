@@ -84,26 +84,13 @@ ryu-manager main.py
 Na čvoru `pc8`, potrebno je aktivirati skriptu koja redom obavlja hostapd autentikaciju, dhcp dodjelu adrese i obavještavanje policy API-ja
 
 ```bash
-/authenticate.sh
+/authenticate.sh testuser testing123
 
 ```
 
+Pokušaj pristupa prije i nakon autentikacije:
 
-### 3. Provjera pristupa
-
-- pc8 -> Policy API
-
-![alt text](images/image-1.png)
-
-- pc8 -> Lab Server
-
-![alt text](images/image-2.png)
-
-Prvi paket se trenutno izgubi, sdn kontroler treba nadograditi da ga propusti.
-
-- Pregled postavljanja politika u sdn kontroleru
-
-![alt text](images/image-4.png)
+![alt text](images/image-5.png)
 
 ---
 
