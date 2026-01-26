@@ -539,7 +539,7 @@
                 "NODE_CONFIG" : {
                     "pc8_conf" : {
                         "custom_command" : "/bin/sh",
-                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\nip route add 10.0.0.0/24 via 10.0.1.2 dev eth0\n\ncat << 'EOF' > /setup-network.sh && chmod +x /setup-network.sh\n#!/bin/bash\nwpa_supplicant -i eth0 -D wired -c /etc/wpa_supplicant/wired.conf -B\nsleep 3\nip addr flush dev eth0\ndhcpcd eth0\nEOF"
+                        "custom_config"  : "# DNS\necho \"nameserver 8.8.8.8\" > /etc/resolv.conf\n\nip route add 10.0.0.0/24 via 10.0.1.2 dev eth0\n\ncat << 'EOF' > /authenticate.sh && chmod +x /authenticate.sh\n#!/bin/bash\nwpa_supplicant -i eth0 -D wired -c /etc/wpa_supplicant/wired.conf -B\nsleep 3\nip addr flush dev eth0\ndhcpcd eth0\nEOF"
                     }
                 }
             },

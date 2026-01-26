@@ -16,6 +16,11 @@ sudo docker build -f Dockerfile.radius -t imunes/sdn:radius .
 
 ```
 
+Pokrenuti simulaciju naredbom:
+```bash
+sudo imunes simple_sdn.imn
+```
+
 Pri pokretanju eksperimenta imunes će javiti grešku postavljanja na čvoru hostapd_r, ova greška se može ignorirati za sada.
 
 ### Topologija
@@ -76,10 +81,10 @@ ryu-manager main.py
 
 ### 2. Autentikacija uređaja
 
-Na čvoru `pc8`, potrebno je aktivirati skriptu koja redom ovalja hostapd autentikaciju, dhcp dodjelu adrese i obavještavanje policy API-ja
+Na čvoru `pc8`, potrebno je aktivirati skriptu koja redom obavlja hostapd autentikaciju, dhcp dodjelu adrese i obavještavanje policy API-ja
 
 ```bash
-/setup-network.sh
+/authenticate.sh
 
 ```
 
