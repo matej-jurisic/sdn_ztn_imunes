@@ -11,6 +11,8 @@ RUN apt-get update && \
         iputils-ping \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-COPY wired.conf /etc/wpa_supplicant/wired.conf
+COPY scripts/authenticate.sh /authenticate.sh
+RUN chmod +x /authenticate.sh
 
-RUN chmod 600 /etc/wpa_supplicant/wired.conf
+COPY wired.base.conf /etc/wpa_supplicant/wired.base.conf
+RUN chmod 600 /etc/wpa_supplicant/wired.base.conf
