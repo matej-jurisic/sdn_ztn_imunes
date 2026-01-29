@@ -1,4 +1,14 @@
-import struct
+"""
+SDN Firewall Controller
+
+This is the main controller module that orchestrates all SDN operations.
+It handles OpenFlow events and coordinates between specialized modules:
+- Topology Discovery: Network topology management via LLDP
+- PathFinder: Shortest path routing and flow installation
+- FlowManager: OpenFlow flow rule management
+- Policy API: External firewall policy enforcement
+"""
+
 import requests
 from ryu.base import app_manager
 from ryu.controller import ofp_event
@@ -10,224 +20,239 @@ from ryu.controller.handler import (
 )
 from ryu.ofproto import ofproto_v1_3
 from ryu.app.wsgi import WSGIApplication
-from ryu.lib.packet import packet, ethernet, arp, lldp, ipv4  # Corrected
-from ryu.lib import hub
-from collections import deque
+from ryu.lib.packet import packet, ethernet, arp, ipv4
 
+# Import our custom modules
+from topology.discovery import TopologyDiscovery, LLDP_ETHERTYPE
+from routing.pathfinder import PathFinder
+from flow.flow_manager import FlowManager
 from api.rest_controller import HostapdAPIController
 
+
+# External policy API endpoint
 POLICY_API_URL = "http://10.0.10.21:8080/api/policies/check"
-LLDP_ETHERTYPE = 0x88cc
 
 
-class SimpleFirewall(app_manager.RyuApp):
+class SDNController(app_manager.RyuApp):
     OFP_VERSIONS = [ofproto_v1_3.OFP_VERSION]
+    
     _CONTEXTS = {'wsgi': WSGIApplication}
 
     def __init__(self, *args, **kwargs):
-        super(SimpleFirewall, self).__init__(*args, **kwargs)
-
+        super(SDNController, self).__init__(*args, **kwargs)
+        
         self.datapaths = {}
         self.port_info = {}
-        self.hosts = {}      
-        self.adjacency = {}  # (src_dpid, dst_dpid) -> out_port_on_src
+        self.hosts = {}
+        self.adjacency = {}
+
+        self.flow_manager = FlowManager()
+
+        self.topology_discovery = TopologyDiscovery(
+            datapaths=self.datapaths,
+            port_info=self.port_info,
+            adjacency=self.adjacency,
+            discovery_interval=5
+        )
+
+        self.pathfinder = PathFinder(
+            datapaths=self.datapaths,
+            adjacency=self.adjacency,
+            hosts=self.hosts,
+            flow_manager=self.flow_manager
+        )
+
+        self.topology_discovery.start_discovery()
 
         wsgi = kwargs['wsgi']
         wsgi.register(HostapdAPIController, {'app_instance': self})
-
-        self.discovery_thread = hub.spawn(self._monitor)
-        self.logger.info("Firewall started with LLDP-based topology discovery")
+        
+        self.logger.info("=" * 60)
+        self.logger.info("SDN Controller Started")
+        self.logger.info("Modules: Topology Discovery, PathFinder, FlowManager")
+        self.logger.info("=" * 60)
 
     @set_ev_cls(ofp_event.EventOFPStateChange, [MAIN_DISPATCHER, DEAD_DISPATCHER])
     def _state_change_handler(self, ev):
         datapath = ev.datapath
+        dpid = datapath.id
+        
         if ev.state == MAIN_DISPATCHER:
-            self.logger.info(f"Switch connected: {datapath.id}")
-            self.datapaths[datapath.id] = datapath
-            self.port_info[datapath.id] = {}
+            self.logger.info(f"Switch S{dpid} connected")
+            self.datapaths[dpid] = datapath
+            self.port_info[dpid] = {}
+            self.flow_manager.flow_table.setdefault(dpid, {})
             req = datapath.ofproto_parser.OFPPortDescStatsRequest(datapath, 0)
             datapath.send_msg(req)
+            
         elif ev.state == DEAD_DISPATCHER:
-            self.logger.info(f"Switch disconnected: {datapath.id}")
-            self.datapaths.pop(datapath.id, None)
-            self.port_info.pop(datapath.id, None)
-            self.adjacency = {k: v for k, v in self.adjacency.items() if datapath.id not in k}
+            self.logger.info(f"Switch S{dpid} disconnected")
+            self.datapaths.pop(dpid, None)
+            self.port_info.pop(dpid, None)
+            self.flow_manager.flow_table.pop(dpid, None)
+            self.adjacency = {
+                link: port for link, port in self.adjacency.items()
+                if dpid not in link
+            }
+            
+            self.logger.info(f"Cleaned up topology for S{dpid}")
 
     @set_ev_cls(ofp_event.EventOFPPortDescStatsReply, MAIN_DISPATCHER)
     def port_desc_stats_reply_handler(self, ev):
         datapath = ev.msg.datapath
         dpid = datapath.id
-        for p in ev.msg.body:
-            if p.port_no < datapath.ofproto.OFPP_MAX:
-                self.port_info[dpid][p.port_no] = p.hw_addr
-                # RESTORED LOGS
+        for port in ev.msg.body:
+            if port.port_no < datapath.ofproto.OFPP_MAX:
+                self.port_info[dpid][port.port_no] = port.hw_addr
                 self.logger.info(
-                    f"Port discovered: DPID={dpid}, "
-                    f"Port={p.port_no}, "
-                    f"MAC={p.hw_addr}"
+                    f"Port discovered: S{dpid}:P{port.port_no} "
+                    f"MAC={port.hw_addr}"
                 )
 
     @set_ev_cls(ofp_event.EventOFPSwitchFeatures, CONFIG_DISPATCHER)
     def switch_features_handler(self, ev):
         datapath = ev.msg.datapath
+        ofproto = datapath.ofproto
         parser = datapath.ofproto_parser
-        self.add_flow(datapath, 2, parser.OFPMatch(eth_type=0x0806), 
-                     [parser.OFPActionOutput(datapath.ofproto.OFPP_NORMAL)])
-        self.add_flow(datapath, 0, parser.OFPMatch(), 
-                     [parser.OFPActionOutput(datapath.ofproto.OFPP_CONTROLLER)])
-        self.logger.info(f"Switch {datapath.id} configured")
-
-    def _monitor(self):
-        while True:
-            try:
-                for dpid, datapath in self.datapaths.items():
-                    for port_no, hw_addr in self.port_info.get(dpid, {}).items():
-                        self._send_lldp(datapath, port_no, hw_addr)
-            except Exception as e:
-                self.logger.error(f"Discovery loop error: {e}")
-            hub.sleep(5)
-
-    def _send_lldp(self, datapath, port_no, hw_addr):
-        pkt = packet.Packet()
-        pkt.add_protocol(ethernet.ethernet(ethertype=LLDP_ETHERTYPE, src=hw_addr, dst=lldp.LLDP_MAC_NEAREST_BRIDGE))
-        chassis = lldp.ChassisID(subtype=lldp.ChassisID.SUB_LOCALLY_ASSIGNED, chassis_id=str(datapath.id).encode('ascii'))
-        port = lldp.PortID(subtype=lldp.PortID.SUB_PORT_COMPONENT, port_id=str(port_no).encode('ascii'))
-        pkt.add_protocol(lldp.lldp(tlvs=[chassis, port, lldp.TTL(ttl=120), lldp.End()]))
-        pkt.serialize()
-        out = datapath.ofproto_parser.OFPPacketOut(
-            datapath=datapath, buffer_id=datapath.ofproto.OFP_NO_BUFFER,
-            in_port=datapath.ofproto.OFPP_CONTROLLER,
-            actions=[datapath.ofproto_parser.OFPActionOutput(port_no)], data=pkt.data)
-        datapath.send_msg(out)
+        dpid = datapath.id
+        
+        self.logger.info(f"Installing default flows on S{dpid}")
+        self.flow_manager.install_flow(
+            datapath=datapath,
+            priority=2,
+            match={'eth_type': 0x0806},
+            out_port=ofproto.OFPP_NORMAL
+        )
+        self.logger.debug(f"S{dpid}: ARP flow installed (normal processing)")
+        self.flow_manager.install_flow(
+            datapath=datapath,
+            priority=0,
+            match={},
+            out_port=ofproto.OFPP_CONTROLLER
+        )
+        self.logger.debug(f"S{dpid}: Table-miss flow installed")
+        
+        self.logger.info(f"S{dpid} configuration complete")
 
     @set_ev_cls(ofp_event.EventOFPPacketIn, MAIN_DISPATCHER)
     def packet_in_handler(self, ev):
         msg = ev.msg
-        dp = msg.datapath
+        datapath = msg.datapath
+        dpid = datapath.id
+        ofproto = datapath.ofproto
         in_port = msg.match['in_port']
+
         pkt = packet.Packet(msg.data)
         eth = pkt.get_protocol(ethernet.ethernet)
-        if not eth: return        
 
-        # 1. Fix Topology Discovery Logic
+        if not eth:
+            return
+        
+        # LLDP discovery
         if eth.ethertype == LLDP_ETHERTYPE:
-            lldp_p = pkt.get_protocol(lldp.lldp)
-            src_dpid = int(lldp_p.tlvs[0].chassis_id.decode('ascii'))
-            if (dp.id, src_dpid) not in self.adjacency:
-                self.adjacency[(dp.id, src_dpid)] = in_port
-                self.logger.info(f"Link Found: S{dp.id}:P{in_port} -> S{src_dpid}")
+            result = self.topology_discovery.parse_lldp_packet(pkt, dpid, in_port)
+            
+            if result:
+                src_dpid, src_port = result
+                self.logger.debug(f"LLDP processed: S{src_dpid}:P{src_port} → S{dpid}:P{in_port}")
             return
 
+        # Learn HOST locations
         if eth.src not in self.hosts:
-            self.hosts[eth.src] = (dp.id, in_port)
-            self.logger.info(f"Learned host MAC {eth.src} at S{dp.id}:P{in_port}")
-
-        if pkt.get_protocol(arp.arp): 
+            self.hosts[eth.src] = (dpid, in_port)
+            self.logger.info(f"Host learned: {eth.src} at S{dpid}:P{in_port}")
+        
+        # Handle ARP packets
+        if pkt.get_protocol(arp.arp):
+            self.logger.debug(f"ARP packet received from {eth.src}, ignoring")
             return
-
-        # 3. Handle Known/Unknown Destinations
+        
+        # Handle unknown destination
         if eth.dst not in self.hosts:
-            self._send_packet(dp, msg.buffer_id, in_port, dp.ofproto.OFPP_FLOOD, msg.data)
+            self.logger.debug(
+                f"Unknown destination {eth.dst}, flooding from S{dpid}:P{in_port}"
+            )
+            self.flow_manager.send_packet(
+                datapath=datapath,
+                buffer_id=msg.buffer_id,
+                in_port=in_port,
+                out_port=ofproto.OFPP_FLOOD,
+                data=msg.data
+            )
             return
-
-        # 4. Policy and Path Installation
+        
+        # Policy check
         pkt_ipv4 = pkt.get_protocol(ipv4.ipv4)
         if pkt_ipv4:
             self.logger.info(
                 f"IPV4: {pkt_ipv4.src} -> {pkt_ipv4.dst}, "
                 f"proto={pkt_ipv4.proto} "
-                f"on S{dp.id}:P{in_port}"
+                f"on S{datapath.id}:P{in_port}"
             )
             src_ip = pkt_ipv4.src
             dst_ip = pkt_ipv4.dst
-            
-            if self.check_policy(pkt):
-                self.install_path(eth.src, eth.dst, src_ip, dst_ip)
 
-    # ---------------------------------------------------------------------
-    # Pathfinding & Flow Installation (Simplified with full logging)
-    # ---------------------------------------------------------------------
-    def find_path(self, src_dpid, dst_dpid):
-        self.logger.info(f"PATH: Finding path from S{src_dpid} to S{dst_dpid}")
-        if src_dpid == dst_dpid: return [src_dpid]
-        queue = deque([[src_dpid]])
-        visited = {src_dpid}
-        while queue:
-            path = queue.popleft()
-            node = path[-1]
-            for (s, d) in self.adjacency.keys():
-                if s == node and d not in visited:
-                    if d == dst_dpid:
-                        res = path + [d]
-                        self.logger.info(f"PATH: Computed path: {res}")
-                        return res
-                    visited.add(d)
-                    queue.append(path + [d])
-                    self.logger.info(f"PATH: BFS exploring S{node} -> S{d}")
-        return None
+        action, priority = self.check_policy(pkt)
 
-    def install_path(self, src_mac, dst_mac, src_ip, dst_ip):
-        s_dpid, s_in_port = self.hosts[src_mac]
-        d_dpid, d_out_port = self.hosts[dst_mac]
-        
-        path = self.find_path(s_dpid, d_dpid)
-        if not path:
-            return False
-        
-        self.logger.info(f"Found path for: {path}")
-
-        for i, node in enumerate(path):
-            dp = self.datapaths.get(node)
-            if not dp: continue
-            
-            fwd_out = d_out_port if node == d_dpid else self.adjacency[(node, path[i+1])]
-            rev_out = s_in_port if node == s_dpid else self.adjacency[(node, path[i-1])]
-
-            # Match for IPv4 traffic specifically
-            match_fwd = dp.ofproto_parser.OFPMatch(
-                eth_type=0x0800,
-                ipv4_src=src_ip, 
-                ipv4_dst=dst_ip
+        if action != "allow":
+            self.logger.info(
+                f"Policy DENIED: {pkt_ipv4.src} → {pkt_ipv4.dst} "
+                f"(priority={priority})"
             )
-            
-            match_rev = dp.ofproto_parser.OFPMatch(
-                eth_type=0x0800, 
-                ipv4_src=dst_ip, 
-                ipv4_dst=src_ip
-            )
+            self.pathfinder.install_path_flows(eth.src, eth.dst, pkt_ipv4.src, pkt_ipv4.dst, False, priority)
+            return
 
-            self.add_flow(dp, 10, match_fwd, [dp.ofproto_parser.OFPActionOutput(fwd_out)])
-            self.add_flow(dp, 10, match_rev, [dp.ofproto_parser.OFPActionOutput(rev_out)])
+        # Install path flows (ALLOW)
+        self.logger.info(
+            f"Policy ALLOWED: {pkt_ipv4.src} → {pkt_ipv4.dst} (priority={priority})"
+        )
 
-        self.logger.info(f"Installed path for: {path}")
-
-    def _send_packet(self, datapath, buffer_id, in_port, out_port, data):
-        actions = [datapath.ofproto_parser.OFPActionOutput(out_port)]
-        out = datapath.ofproto_parser.OFPPacketOut(datapath=datapath, buffer_id=buffer_id,
-                                                 in_port=in_port, actions=actions, data=data)
-        datapath.send_msg(out)
-
-    def add_flow(self, datapath, priority, match, actions):
-        inst = [datapath.ofproto_parser.OFPInstructionActions(datapath.ofproto.OFPIT_APPLY_ACTIONS, actions)]
-        mod = datapath.ofproto_parser.OFPFlowMod(datapath=datapath, priority=priority, match=match, instructions=inst)
-        datapath.send_msg(mod)
+        success = self.pathfinder.install_path_flows(eth.src, eth.dst, pkt_ipv4.src, pkt_ipv4.dst, True, priority)
+        
+        if success:
+            self.logger.info(f"Path installed for {pkt_ipv4.src} → {pkt_ipv4.dst}")
+        else:
+            self.logger.error(f"Failed to install path for {pkt_ipv4.src} → {pkt_ipv4.dst}")
 
     def check_policy(self, pkt):
+        DEFAULT_DENY = ("deny", 20)
+
         pkt_ipv4 = pkt.get_protocol(ipv4.ipv4)
         if not pkt_ipv4:
-            return False # Or allow ARP/LLDP by default
+            return DEFAULT_DENY # Or allow ARP/LLDP by default
 
         src_ip = pkt_ipv4.src 
         dst_ip = pkt_ipv4.dst
-        
+
         try:
-            params = {
-                'fromIp': src_ip,
-                'toIp': dst_ip
-            }
-            r = requests.get(POLICY_API_URL, params=params, timeout=1)
-            action = r.json().get('data', {}).get('action')
-            self.logger.info(f"Policy check returned {r.status_code} for traffic from {src_ip} to {dst_ip} with action {action}")
-            return r.status_code == 200 and action == 'allow'
-        except:
-            return False
+            response = requests.get(
+                POLICY_API_URL,
+                params={"fromIp": src_ip, "toIp": dst_ip},
+                timeout=1
+            )
+
+            if response.status_code == 200:
+                data = response.json().get("data", {})
+                action = data.get("action", "deny")
+                priority = data.get("priority", DEFAULT_DENY[1])
+
+                self.logger.debug(
+                    f"Policy check: {src_ip} → {dst_ip} = {action.upper()} (priority={priority})"
+                )
+
+                return action, priority
+
+            self.logger.debug(f"Policy check failed HTTP {response.status_code}, default DENY")
+            return DEFAULT_DENY
+
+        except requests.exceptions.Timeout:
+            self.logger.warning(f"Policy API timeout for {src_ip} → {dst_ip}, denying")
+            return DEFAULT_DENY
+
+        except requests.exceptions.RequestException as e:
+            self.logger.error(f"Policy API error: {e}, denying {src_ip} → {dst_ip}")
+            return DEFAULT_DENY
+
+        except Exception as e:
+            self.logger.error(f"Unexpected error in policy check: {e}, denying")
+            return DEFAULT_DENY

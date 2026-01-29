@@ -60,10 +60,7 @@ Pri pokretanju eksperimenta policy API će biti popunjen podatcima bitnima za ov
 
 ### Konfiguracija Policy Node-a
 
-Kako biste pristupili **Frontend sučelju Policy Managera** s vašeg lokalnog računala, potrebno je:
-
-1. Dodijeliti IP adresu `policy` čvoru (eth1) koja je rutabilna s vašeg host sustava.
-2. Osigurati mrežnu povezanost između Docker kontejnera i lokalnog sučelja.
+Kako biste pristupili **Frontend sučelju Policy Managera** s vašeg lokalnog računala, IP adresa 'policy' čvora (eth1) mora biti rutabilna s vašeg host sustava.
 
 Izgled sučelja za ovaj primjer:
 

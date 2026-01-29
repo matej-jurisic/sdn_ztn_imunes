@@ -32,7 +32,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 builder.Services.AddEndpointsApiExplorer();
-
+builder.Services.AddHttpClient();
 
 var app = builder.Build();
 

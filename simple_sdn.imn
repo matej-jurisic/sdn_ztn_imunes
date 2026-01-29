@@ -88,7 +88,6 @@
                     "type"       : "phys",
                     "name"       : "eth1",
                     "link"       : "l5",
-                    "ipv4_addrs" : ["10.0.0.20/24"],
                     "ipv6_addrs" : ["fc00::20/64"],
                     "mac"        : "42:00:aa:00:00:03"
                 },
@@ -96,7 +95,6 @@
                     "type"       : "phys",
                     "name"       : "eth2",
                     "link"       : "l9",
-                    "ipv4_addrs" : ["10.0.5.20/24"],
                     "ipv6_addrs" : ["fc00:2::20/64"],
                     "mac"        : "42:00:aa:00:00:0b"
                 },
@@ -104,7 +102,6 @@
                     "type"       : "phys",
                     "name"       : "eth3",
                     "link"       : "l10",
-                    "ipv4_addrs" : ["10.0.6.20/24"],
                     "ipv6_addrs" : ["fc00:5::20/64"],
                     "mac"        : "42:00:aa:00:00:0d"
                 },
@@ -112,7 +109,6 @@
                     "type"       : "phys",
                     "name"       : "eth4",
                     "link"       : "l11",
-                    "ipv4_addrs" : ["10.0.7.20/24"],
                     "ipv6_addrs" : ["fc00:7::20/64"],
                     "mac"        : "42:00:aa:00:00:0f"
                 },
@@ -120,7 +116,6 @@
                     "type"       : "phys",
                     "name"       : "eth5",
                     "link"       : "l7",
-                    "ipv4_addrs" : ["10.0.0.2/24"],
                     "ipv6_addrs" : ["fc00:b::20/64"],
                     "mac"        : "42:00:aa:00:00:19"
                 }
@@ -248,7 +243,6 @@
                     "type"       : "phys",
                     "name"       : "eth1",
                     "link"       : "l5",
-                    "ipv4_addrs" : ["10.0.0.21/24"],
                     "ipv6_addrs" : ["fc00::21/64"],
                     "mac"        : "42:00:aa:00:00:04"
                 },
@@ -256,7 +250,6 @@
                     "type"       : "phys",
                     "name"       : "eth2",
                     "link"       : "l8",
-                    "ipv4_addrs" : ["10.0.4.20/24"],
                     "ipv6_addrs" : ["fc00:1::20/64"],
                     "mac"        : "42:00:aa:00:00:08"
                 },
@@ -264,7 +257,6 @@
                     "type"       : "phys",
                     "name"       : "eth3",
                     "link"       : "l12",
-                    "ipv4_addrs" : ["10.0.8.20/24"],
                     "ipv6_addrs" : ["fc00:8::20/64"],
                     "mac"        : "42:00:aa:00:00:11"
                 }
@@ -304,7 +296,6 @@
                     "type"       : "phys",
                     "name"       : "eth1",
                     "link"       : "l8",
-                    "ipv4_addrs" : ["10.0.4.21/24"],
                     "ipv6_addrs" : ["fc00:1::21/64"],
                     "mac"        : "42:00:aa:00:00:09"
                 },
@@ -312,7 +303,6 @@
                     "type"       : "phys",
                     "name"       : "eth2",
                     "link"       : "l13",
-                    "ipv4_addrs" : ["10.0.9.20/24"],
                     "ipv6_addrs" : ["fc00:9::20/64"],
                     "mac"        : "42:00:aa:00:00:13"
                 },
@@ -320,7 +310,6 @@
                     "type"       : "phys",
                     "name"       : "eth3",
                     "link"       : "l4",
-                    "ipv4_addrs" : ["10.0.3.20/24"],
                     "ipv6_addrs" : ["fc00:d::21/64"],
                     "mac"        : "42:00:aa:00:00:15"
                 }
@@ -783,181 +772,283 @@
     "gui"     : {
         "canvases" : {
             "c0" : {
-                "name" : "Canvas0",
+                "name" : "User Network",
                 "size" : "1802 882"
+            },
+            "c1" : {
+                "name" : "Control Network"
             }
         },
         "links"    : {
-            "l2"  : {
+            "l2"          : {
                 "peers" : "n5 n3"
             },
-            "l0"  : {
+            "l0"          : {
                 "peers" : "n5 n2"
             },
-            "l1"  : {
+            "l1"          : {
                 "peers" : "n5 n9"
             },
-            "l3"  : {
+            "l3"          : {
                 "peers" : "n5 n10"
             },
-            "l5"  : {
+            "l5"          : {
                 "peers" : "n2 n9"
             },
-            "l8"  : {
+            "l8"          : {
                 "peers" : "n9 n10"
             },
-            "l9"  : {
+            "l9"          : {
                 "peers" : "n2 n0"
             },
-            "l10" : {
+            "l10"         : {
                 "peers" : "n2 n1"
             },
-            "l13" : {
+            "l13"         : {
                 "peers" : "n10 n12"
             },
-            "l11" : {
+            "l11"         : {
                 "peers" : "n2 n6"
             },
-            "l12" : {
+            "l12"         : {
                 "peers" : "n9 n11"
             },
-            "l6"  : {
+            "l6"          : {
                 "peers" : "n7 n13"
             },
-            "l15" : {
+            "l15"         : {
                 "peers" : "n8 n14"
             },
-            "l7"  : {
+            "l7"          : {
                 "peers" : "n14 n2"
             },
-            "l16" : {
+            "l16"         : {
                 "peers" : "n4 n14"
             },
-            "l18" : {
+            "l18"         : {
                 "peers" : "n3 n13"
             },
-            "l4"  : {
+            "l4"          : {
                 "peers" : "n13 n10"
             },
-            "l14" : {
+            "l14"         : {
                 "peers" : "n15 n14"
             },
-            "l17" : {
+            "l17"         : {
                 "peers" : "n16 n15"
             },
-            "l19" : {
+            "l19"         : {
                 "peers" : "n15 n17"
+            },
+            "l0.n5.ifc1"  : {
+                "peers"  : "n5.ifc1 n5",
+                "mirror" : "l0.n2.ifc1"
+            },
+            "l0.n2.ifc1"  : {
+                "peers"  : "n2.ifc1 n2",
+                "mirror" : "l0.n5.ifc1"
+            },
+            "l1.n5.ifc3"  : {
+                "peers"  : "n5.ifc3 n5",
+                "mirror" : "l1.n9.ifc1"
+            },
+            "l1.n9.ifc1"  : {
+                "peers"  : "n9.ifc1 n9",
+                "mirror" : "l1.n5.ifc3"
+            },
+            "l3.n5.ifc4"  : {
+                "peers"  : "n5.ifc4 n5",
+                "mirror" : "l3.n10.ifc1"
+            },
+            "l3.n10.ifc1" : {
+                "peers"  : "n10.ifc1 n10",
+                "mirror" : "l3.n5.ifc4"
+            },
+            "l4.n13.ifc1" : {
+                "peers"  : "n13.ifc1 n13",
+                "mirror" : "l4.n10.ifc4"
+            },
+            "l4.n10.ifc4" : {
+                "peers"  : "n10.ifc4 n10",
+                "mirror" : "l4.n13.ifc1"
             }
         },
         "nodes"    : {
-            "n0"  : {
+            "n0"       : {
                 "label"       : "pc1",
                 "canvas"      : "c0",
                 "iconcoords"  : "624 768",
                 "labelcoords" : "624 799"
             },
-            "n1"  : {
+            "n1"       : {
                 "label"       : "pc2",
                 "canvas"      : "c0",
                 "iconcoords"  : "840 792",
                 "labelcoords" : "840 823"
             },
-            "n2"  : {
+            "n2"       : {
                 "label"       : "sdn_sw1",
                 "canvas"      : "c0",
                 "iconcoords"  : "840 600",
                 "labelcoords" : "840 631"
             },
-            "n3"  : {
+            "n3"       : {
                 "label"       : "sdn_controller",
-                "canvas"      : "c0",
-                "iconcoords"  : "1056 192",
-                "labelcoords" : "1056 223"
+                "canvas"      : "c1",
+                "iconcoords"  : "72 72",
+                "labelcoords" : "72 103"
             },
-            "n6"  : {
+            "n6"       : {
                 "label"       : "pc3",
                 "canvas"      : "c0",
                 "iconcoords"  : "1056 792",
                 "labelcoords" : "1056 823"
             },
-            "n5"  : {
+            "n5"       : {
                 "label"       : "switch1",
-                "canvas"      : "c0",
-                "iconcoords"  : "1080 384",
-                "labelcoords" : "1080 407"
+                "canvas"      : "c1",
+                "iconcoords"  : "96 264",
+                "labelcoords" : "96 287"
             },
-            "n9"  : {
+            "n9"       : {
                 "label"       : "sdn_sw2",
                 "canvas"      : "c0",
                 "iconcoords"  : "1128 600",
                 "labelcoords" : "1127 631"
             },
-            "n10" : {
+            "n10"      : {
                 "label"       : "sdn_sw3",
                 "canvas"      : "c0",
                 "iconcoords"  : "1440 576",
                 "labelcoords" : "1440 607"
             },
-            "n11" : {
+            "n11"      : {
                 "label"       : "pc6",
                 "canvas"      : "c0",
                 "iconcoords"  : "1248 792",
                 "labelcoords" : "1248 823"
             },
-            "n12" : {
+            "n12"      : {
                 "label"       : "pc7",
                 "canvas"      : "c0",
                 "iconcoords"  : "1680 792",
                 "labelcoords" : "1687 817"
             },
-            "n13" : {
+            "n13"      : {
                 "label"       : "policy_api",
-                "canvas"      : "c0",
-                "iconcoords"  : "1440 120",
-                "labelcoords" : "1440 151"
+                "canvas"      : "c1",
+                "iconcoords"  : "456 72",
+                "labelcoords" : "456 103"
             },
-            "n7"  : {
+            "n7"       : {
                 "label"       : "ext1",
-                "canvas"      : "c0",
-                "iconcoords"  : "1752 48",
-                "labelcoords" : "1752 85"
+                "canvas"      : "c1",
+                "iconcoords"  : "840 72",
+                "labelcoords" : "840 109"
             },
-            "n8"  : {
+            "n8"       : {
                 "label"       : "radius",
                 "canvas"      : "c0",
                 "iconcoords"  : "888 144",
                 "labelcoords" : "888 180"
             },
-            "n14" : {
+            "n14"      : {
                 "label"       : "hostapd_r",
                 "canvas"      : "c0",
                 "iconcoords"  : "720 408",
                 "labelcoords" : "720 433"
             },
-            "n16" : {
+            "n16"      : {
                 "label"       : "pc8",
                 "canvas"      : "c0",
                 "iconcoords"  : "312 768",
                 "labelcoords" : "312 799"
             },
-            "n4"  : {
+            "n4"       : {
                 "label"       : "dhcp",
                 "canvas"      : "c0",
                 "iconcoords"  : "504 144",
                 "labelcoords" : "504 180"
             },
-            "n17" : {
+            "n17"      : {
                 "label"       : "pc9",
                 "canvas"      : "c0",
                 "iconcoords"  : "144 504",
                 "labelcoords" : "144 535"
             },
-            "n15" : {
+            "n15"      : {
                 "label"       : "pc10",
                 "canvas"      : "c0",
                 "iconcoords"  : "456 504",
                 "labelcoords" : "456 535"
+            },
+            "n5.ifc1"  : {
+                "mirror"      : "n2.ifc1",
+                "link"        : "l0.n5.ifc1",
+                "label"       : "sdn_sw1:eth0",
+                "iconcoords"  : "72 528",
+                "labelcoords" : "72 528",
+                "canvas"      : "c1"
+            },
+            "n2.ifc1"  : {
+                "mirror"      : "n5.ifc1",
+                "link"        : "l0.n2.ifc1",
+                "label"       : "switch1:e1",
+                "iconcoords"  : "1080 384",
+                "labelcoords" : "1080 384",
+                "canvas"      : "c0"
+            },
+            "n5.ifc3"  : {
+                "mirror"      : "n9.ifc1",
+                "link"        : "l1.n5.ifc3",
+                "label"       : "sdn_sw2:eth0",
+                "iconcoords"  : "288 528",
+                "labelcoords" : "288 528",
+                "canvas"      : "c1"
+            },
+            "n9.ifc1"  : {
+                "mirror"      : "n5.ifc3",
+                "link"        : "l1.n9.ifc1",
+                "label"       : "switch1:e3",
+                "iconcoords"  : "1080 384",
+                "labelcoords" : "1080 384",
+                "canvas"      : "c0"
+            },
+            "n5.ifc4"  : {
+                "mirror"      : "n10.ifc1",
+                "link"        : "l3.n5.ifc4",
+                "label"       : "sdn_sw3:eth0",
+                "iconcoords"  : "456 528",
+                "labelcoords" : "456 528",
+                "canvas"      : "c1"
+            },
+            "n10.ifc1" : {
+                "mirror"      : "n5.ifc4",
+                "link"        : "l3.n10.ifc1",
+                "label"       : "switch1:e4",
+                "iconcoords"  : "1080 384",
+                "labelcoords" : "1080 384",
+                "canvas"      : "c0"
+            },
+            "n13.ifc1" : {
+                "mirror"      : "n10.ifc4",
+                "link"        : "l4.n13.ifc1",
+                "label"       : "sdn_sw3:eth3",
+                "iconcoords"  : "552 528",
+                "labelcoords" : "552 528",
+                "canvas"      : "c1"
+            },
+            "n10.ifc4" : {
+                "mirror"      : "n13.ifc1",
+                "link"        : "l4.n10.ifc4",
+                "label"       : "policy_api:eth0",
+                "iconcoords"  : "1440 312",
+                "labelcoords" : "1440 312",
+                "canvas"      : "c0"
             }
+        },
+        "options"  : {
+            "show_interface_ipv6" : "0"
         }
     }
 }
