@@ -75,6 +75,14 @@ Kako biste pristupili **Frontend sučelju Policy Managera** s vašeg lokalnog ra
 
 Sučelju se može pristupiti izvan eksperimenta preko vrata **5173**.
 Unutar sučelja se mogu vidjeti svi korisnici, uređaji, resursi i aktivne politike unutar mreže. Moguće je i dodavanje novih korisnika, uređaja, resursa i politika te mijenjanje postojećih politika u mreži.
+Politike se definiraju između korisnika i resursa, pri čemu resurs mora biti dodijeljen nekom uređaju. To znači da tipični workflow izgleda ovako:
+- Na kartici "Users" dodati novog korisnika
+- Na kartici "Devices" dodati uređaj i dodijeliti mu kreiranog korisnika
+- Na kartici "Resources" dodati resurs kojem se želi pristupiti
+- Na kartici "Devices", pritiskom na gumb "Assign to Resource", dodijeliti resurs uređaju na kojem se nalazi
+- Na kartici "Policies" dodati politiku između kreiranih korisnika i resursa
+
+Napomena: uređaj na kojem se nalazi resurs ne mora imati dodijeljenog korisnika.
 
 Izgled sučelja za ovaj primjer:
 
@@ -112,6 +120,21 @@ Nije bitno koji se čvor prijavi s kojim userom, ovdje je specificirano zbog dal
 Pokušaj pristupa različitim resursima nakon autentikacije za oba čvora:
 
 ![Pokušaj pristupa različitim resursima nakon autentikacije za oba čvora](images/sdn_access.png)
+
+Razlog zašto ping s računala pc8 na adresu 10.0.0.27 prolazi je to što je unutar Policy Managera kreirana politika s postavkom *allow* za korisnika testuser prema resursu 10.0.0.27.  
+Komunikaciju između ova dva uređaja moguće je zabraniti izmjenom postavke politike na *deny*. Tada Policy Manager obavještava kontroler o promjeni, nakon čega kontroler šalje aktualne politike prema switchevima koji sadrže zastarjele verzije. Primjer navedenoga nalazi se na slikama ispod.
+
+Ispis kontrolera:
+
+![Ispis kontrolera nakon primitka obavijesti o izmjenjenim politikama](images/policy_update.png)
+
+Izvođenje naredbe ping:
+
+![Ping s računala pc8 na 10.0.0.27](images/ping_failed.png)
+
+Sučelje Policy Managera nakon izmjene:
+
+![Izgled sučelja Policy Managera nakon izmjene politike](images/policy_manager_deny.png)
 
 ---
 
