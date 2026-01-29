@@ -20,13 +20,15 @@ namespace SdnAuthServer.Model
                 new User { Id = 1, Name = "DHCP Server", Role = "Server" },
                 new User { Id = 2, Name = "Hostapd AP", Role = "Access point" },
                 new User { Id = 3, Name = "SDN Controller", Role = "Controller" },
-                new User { Id = 4, Name = "testuser", Role = "User" }
+                new User { Id = 4, Name = "testuser", Role = "User" },
+                new User { Id = 5, Name = "newuser", Role = "User" }
             );
 
             // 2. Seed Resources
             modelBuilder.Entity<Resource>().HasData(
                 new Resource { Id = 1, Name = "Policy API", Address = "10.0.0.28", Port = "8080", Protocol = "HTTP" },
-                new Resource { Id = 2, Name = "Lab Server", Address = "10.0.0.27", Port = "5432", Protocol = "TCP" }
+                new Resource { Id = 2, Name = "Lab Server", Address = "10.0.0.27", Port = "5432", Protocol = "TCP" },
+                new Resource { Id = 3, Name = "Db Server", Address = "10.0.0.26", Port = "5432", Protocol = "TCP" }
             );
 
             // 3. Seed Devices (Note: Use the foreign key ID, not the navigation property)
@@ -42,7 +44,8 @@ namespace SdnAuthServer.Model
             // 4. Seed Junction Table (DeviceResource)
             modelBuilder.Entity<DeviceResource>().HasData(
                 new DeviceResource { Id = 1, DeviceId = 3, ResourceId = 1 },
-                new DeviceResource { Id = 2, DeviceId = 4, ResourceId = 2 }
+                new DeviceResource { Id = 2, DeviceId = 4, ResourceId = 2 },
+                new DeviceResource { Id = 3, DeviceId = 5, ResourceId = 3 }
             );
 
             // 5. Seed Policies
@@ -50,7 +53,8 @@ namespace SdnAuthServer.Model
                 new Policy { Id = 1, FromUserId = 1, ToResourceId = 1, Action = "allow", Priority = 1 },
                 new Policy { Id = 2, FromUserId = 2, ToResourceId = 1, Action = "allow", Priority = 1 },
                 new Policy { Id = 3, FromUserId = 3, ToResourceId = 1, Action = "allow", Priority = 1 },
-                new Policy { Id = 4, FromUserId = 4, ToResourceId = 2, Action = "allow", Priority = 1 }
+                new Policy { Id = 4, FromUserId = 4, ToResourceId = 2, Action = "allow", Priority = 1 },
+                new Policy { Id = 5, FromUserId = 5, ToResourceId = 3, Action = "allow", Priority = 1 }
             );
         }
     }

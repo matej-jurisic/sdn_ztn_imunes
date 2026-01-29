@@ -21,16 +21,17 @@ Pokrenuti simulaciju naredbom:
 sudo imunes simple_sdn.imn
 ```
 
-Pri pokretanju eksperimenta imunes će javiti grešku postavljanja na čvoru hostapd_r, ova greška se može ignorirati za sada.
+Pri pokretanju eksperimenta imunes će javiti grešku postavljanja na čvoru hostapd_r, ova greška se može ignorirati.
 
 ### Topologija
 
-![topologija](images/image.png)
+![alt text](images/topology.png)
 
 | Grupa                                         | Nodeovi                                            | Uloga u mreži / funkcija                                                                          |
 | --------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | **PC uređaji (interni)**              | pc1, pc2, pc3, pc6, pc7 | Klijenti unutar mreže, testiraju pristup SDN i LAN segmentima, koriste statičke adrese i ne prijavljuju se u mrežu.    |
-| **PC uređaji (vanjski)** | pc8                                          | Klijent spojen na vanjski dio mreže preko hostapd_r pristupne točke. Koristi 802.1X autentikaciju i DHCP dodjelu adrese kako bi dobio pristup unutarnjoj mreži.      |
+| **PC uređaji (vanjski)** | pc8, pc9                                          | Klijenti spojen na vanjski dio mreže preko hostapd_r pristupne točke. Koristi se 802.1X autentikacija i DHCP dodjela adresa kako bi klijent dobio pristup unutarnjoj mreži.      |
+| **Bridge**                    | pc10                                         | Spaja hostapd pristupnu točku i vanjske klijente u bridge         |
 | **SDN switchevi**                             | sdn_sw1, sdn_sw2, sdn_sw3          | Open vSwitch, upravljani SDN controllerom; kontroliraju tok prometa u mreži.               |
 | **SDN controller**                            | sdn_controller                                | Centralno upravlja SDN switchevima, programira tokove prometa.                      |
 | **Tradicionalni LAN switch**                  | switch1                                    | Povezuje uređaje u LAN segmentu; omogućuje osnovnu Layer 2 komunikaciju.                          |
@@ -46,15 +47,16 @@ Pri pokretanju eksperimenta imunes će javiti grešku postavljanja na čvoru hos
 
 Pri pokretanju eksperimenta policy API će biti popunjen podatcima bitnima za ovaj primjer:
 
-- Korisnici: DHCP Server, Hostapd AP, SDN Controller, testuser
-- Resursi: Policy API, Lab Server
+- Korisnici: DHCP Server, Hostapd AP, SDN Controller, testuser, newuser
+- Resursi: Policy API, Lab Server, Db Server
 - Uređaji: dhcp (10.0.5.5), hostapd_r(10.0.0.1), policy_api(10.0.0.28), pc7(10.0.0.27), pc6(10.0.0.26), radius(10.0.4.10)
-- DodijeljeniResursi: pc7 <-> Lab Server, policy_api <-> Policy API
+- DodijeljeniResursi: pc7 <-> Lab Server, policy_api <-> Policy API, pc6 <-> Db Server
 - PravaPristupa: 
     - Korisnik "DHCP Server" -> Resurs "Policy API"
     - Korisnik "Hostapd AP" -> Resurs "Policy API"
     - Korisnik "SDN Controller" -> Resurs "Policy API"
     - Korisnik "testuser" -> Resurs "Lab Server"
+    - Korisnik "newuser" -> Resurs "Db Server"
 
 ### Konfiguracija Policy Node-a
 
@@ -62,6 +64,10 @@ Kako biste pristupili **Frontend sučelju Policy Managera** s vašeg lokalnog ra
 
 1. Dodijeliti IP adresu `policy` čvoru (eth1) koja je rutabilna s vašeg host sustava.
 2. Osigurati mrežnu povezanost između Docker kontejnera i lokalnog sučelja.
+
+Izgled sučelja za ovaj primjer:
+
+![alt text](images/policies.png)
 
 ---
 
@@ -81,22 +87,26 @@ ryu-manager main.py
 
 ### 2. Autentikacija uređaja
 
-Na čvoru `pc8`, potrebno je aktivirati skriptu koja redom obavlja hostapd autentikaciju, dhcp dodjelu adrese i obavještavanje policy API-ja
+Na čvorovima `pc8` i `pc9` potrebno je aktivirati skriptu koja redom obavlja hostapd autentikaciju, dhcp dodjelu adrese i obavještavanje policy API-ja.
+Nije bitno koji se čvor prijavi s kojim userom, ovdje je specificirano zbog daljnjeg prikazivanja rada primjera.
 
 ```bash
+# pc8
 /authenticate.sh testuser testing123
 
+# pc9
+/authenticate.sh newuser newuser123
 ```
 
-Pokušaj pristupa prije i nakon autentikacije:
+Pokušaj pristupa različitim resursima nakon autentikacije za oba čvora:
 
-![alt text](images/image-5.png)
+![alt text](images/sdn_access.png)
 
 ---
 
 ## Napomene
 
 * Open vSwitch čvorovi moraju biti povezani "direct" linkovima.
-* pc8 sa hostapd čvorom mora biti povezan "direct" linkovima.
+* pc8 i pc9 sa pc10 čvorom moraju biti povezani "direct" linkovima, kao što i čvor pc10 sa čvorom hostapd_r.
 
 ---

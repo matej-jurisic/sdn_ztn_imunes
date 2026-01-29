@@ -111,6 +111,12 @@ namespace SdnAuthServer.Model.Migrations
                             Id = 2,
                             DeviceId = 4,
                             ResourceId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            DeviceId = 5,
+                            ResourceId = 3
                         });
                 });
 
@@ -173,6 +179,14 @@ namespace SdnAuthServer.Model.Migrations
                             FromUserId = 4,
                             Priority = 1,
                             ToResourceId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Action = "allow",
+                            FromUserId = 5,
+                            Priority = 1,
+                            ToResourceId = 3
                         });
                 });
 
@@ -229,6 +243,16 @@ namespace SdnAuthServer.Model.Migrations
                             Port = "5432",
                             Protocol = "TCP",
                             Type = 0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Address = "10.0.0.26",
+                            Description = "",
+                            Name = "Db Server",
+                            Port = "5432",
+                            Protocol = "TCP",
+                            Type = 0
                         });
                 });
 
@@ -273,6 +297,12 @@ namespace SdnAuthServer.Model.Migrations
                         {
                             Id = 4,
                             Name = "testuser",
+                            Role = "User"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "newuser",
                             Role = "User"
                         });
                 });

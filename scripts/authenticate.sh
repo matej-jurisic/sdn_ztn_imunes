@@ -17,7 +17,7 @@ fi
 echo "nameserver 8.8.8.8" > /etc/resolv.conf
 
 # Optional static route
-ip route replace 10.0.0.0/24 via 10.0.1.2 dev $IFACE || true
+ip route replace 10.0.0.0/24 dev $IFACE || true
 
 # Generate runtime wpa_supplicant config
 cat > "$RUNTIME_CONF" <<EOF
