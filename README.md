@@ -16,6 +16,17 @@ sudo docker build -f Dockerfile.radius -t imunes/sdn:radius .
 
 ```
 
+Također je potrebno osigurati da je učitan `openvswitch` modul na računalu na kojem se pokreće eksperiment. To se može provjeriti korištenjem naredbe:
+```bash
+lsmod | grep openvswitch
+```
+
+U slučaju da je ispis prazan, modul se učita naredbama:
+```bash
+sudo modprobe openvswitch
+echo openvswitch | sudo tee /etc/modules-load.d/openvswitch.conf
+```
+
 Pokrenuti simulaciju naredbom:
 ```bash
 sudo imunes simple_sdn.imn
@@ -25,7 +36,7 @@ Pri pokretanju eksperimenta imunes će javiti grešku postavljanja na čvoru hos
 
 ### Topologija
 
-![alt text](images/topology.png)
+![Prikaz topologije mreže](images/topology.png)
 
 | Grupa                                         | Nodeovi                                            | Uloga u mreži / funkcija                                                                          |
 | --------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -62,9 +73,12 @@ Pri pokretanju eksperimenta policy API će biti popunjen podatcima bitnima za ov
 
 Kako biste pristupili **Frontend sučelju Policy Managera** s vašeg lokalnog računala, IP adresa 'policy' čvora (eth1) mora biti rutabilna s vašeg host sustava.
 
+Sučelju se može pristupiti izvan eksperimenta preko vrata **5173**.
+Unutar sučelja se mogu vidjeti svi korisnici, uređaji, resursi i aktivne politike unutar mreže. Moguće je i dodavanje novih korisnika, uređaja, resursa i politika te mijenjanje postojećih politika u mreži.
+
 Izgled sučelja za ovaj primjer:
 
-![alt text](images/policies.png)
+![Prikaz web sučelja Policy API-a](images/policies.png)
 
 ---
 
@@ -97,7 +111,7 @@ Nije bitno koji se čvor prijavi s kojim userom, ovdje je specificirano zbog dal
 
 Pokušaj pristupa različitim resursima nakon autentikacije za oba čvora:
 
-![alt text](images/sdn_access.png)
+![Pokušaj pristupa različitim resursima nakon autentikacije za oba čvora](images/sdn_access.png)
 
 ---
 
