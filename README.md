@@ -10,10 +10,13 @@ Prije pokretanja eksperimenta u IMUNES-u, potrebno je izgraditi Docker slike za 
 sudo docker build -f Dockerfile.controller -t imunes/sdn:controller .
 sudo docker build -f Dockerfile.hostapd -t imunes/sdn:hostapd .
 sudo docker build -f Dockerfile.openvs -t imunes/sdn:openvs .
-sudo docker build -f Dockerfile.policy -t imunes/sdn:policy .
 sudo docker build -f Dockerfile.device -t imunes/sdn:device .
 sudo docker build -f Dockerfile.radius -t imunes/sdn:radius .
 
+# pokrenuti jednu od iduce dvije naredbe ovisno o arhitekturi
+sudo docker build --platform=linux/amd64 -f Dockerfile.policy -t imunes/sdn:policy .
+# ili
+sudo docker build --platform=linux/arm64 -f Dockerfile.policy -t imunes/sdn:policy .
 ```
 
 Također je potrebno osigurati da je učitan `openvswitch` modul na računalu na kojem se pokreće eksperiment. To se može provjeriti korištenjem naredbe:
