@@ -1,5 +1,5 @@
 # --- Stage 1: Build .NET Backend ---
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build-backend
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-backend
 WORKDIR /src
 COPY ["SdnAuthServer/SdnAuthServer.API/SdnAuthServer.API.csproj", "SdnAuthServer.API/"]
 COPY ["SdnAuthServer/SdnAuthServer.Model/SdnAuthServer.Model.csproj", "SdnAuthServer.Model/"]
@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y wget curl \
     && rm packages-microsoft-prod.deb \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y \
-        aspnetcore-runtime-9.0 \
+        aspnetcore-runtime-10.0 \
         nodejs \
         iproute2 \
         net-tools \

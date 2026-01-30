@@ -12,11 +12,7 @@ sudo docker build -f Dockerfile.hostapd -t imunes/sdn:hostapd .
 sudo docker build -f Dockerfile.openvs -t imunes/sdn:openvs .
 sudo docker build -f Dockerfile.device -t imunes/sdn:device .
 sudo docker build -f Dockerfile.radius -t imunes/sdn:radius .
-
-# pokrenuti jednu od iduce dvije naredbe ovisno o arhitekturi
-sudo docker build --platform=linux/amd64 -f Dockerfile.policy -t imunes/sdn:policy .
-# ili
-sudo docker build --platform=linux/arm64 -f Dockerfile.policy -t imunes/sdn:policy .
+sudo docker build -f Dockerfile.policy -t imunes/sdn:policy .
 ```
 
 Također je potrebno osigurati da je učitan `openvswitch` modul na računalu na kojem se pokreće eksperiment. To se može provjeriti korištenjem naredbe:
@@ -147,3 +143,27 @@ Sučelje Policy Managera nakon izmjene:
 * pc8 i pc9 sa pc10 čvorom moraju biti povezani "direct" linkovima, kao što i čvor pc10 sa čvorom hostapd_r.
 
 ---
+
+## Provjera ispravnog rada / Debugging
+
+* Policy API
+
+Na policy_api node-u nakon pokretanja je moguće pokrenuti sljedeće naredbe za provjeru rada dotnet aplikacije:
+```
+cat /app/api_logs.txt | grep "Now listening"
+# Očekivani izlaz: Now listening on: http://[::]:8080
+
+curl -X GET http://localhost:8080/api/users
+# Očekivani izlaz: JSON odgovor sa listom korisnika
+```
+
+* Openflow switchevi
+
+Na node-u sdn_sw1 možemo provjeriti instalirana flow pravila:
+```
+ovs-ofctl -O OpenFlow13 dump-flows br0
+```
+Nakon prve autentikacije bilo kojeg uređaja na switchu moraju biti instalirana sljedeća flow pravila:
+![alt text](images/flow_rules.png)
+
+Ako pravila nedostaju, neće biti dozvoljena komunikacija hostapd <-> policy_api i dhcp <-> policy_api.
